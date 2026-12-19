@@ -22,7 +22,7 @@
 #set par(justify:true,leading:0.62em,spacing:0.77em)
 #show math.equation.where(block:true):set block(above:10pt,below:10pt)
 #set table(stroke:(x,y)=>(bottom:0.55pt+rule),inset:(x:6pt,y:6pt),fill:(x,y)=>if y==0 {wash})
-#let site="https://github.com/aspendesign/permutation-superviber"
+#let site="https://github.com/avaisdav/permutation-superviber"
 #let repo=site+"/tree/main/search"
 #title[Five optimal spellings and local rigidity in short superpermutations]
 A superpermutation is a string containing all $n!$ permutations of its alphabet as contiguous substrings. Two strings are equivalent here if one is obtained from the other by renaming the symbols, reversing the string, or both. A *repeat* means an occurrence of a permutation beyond its first occurrence.

@@ -1,5 +1,7 @@
 # permutation superviber
 
+Link maintenance: the Descent and Switches PDFs were updated after the GitHub username change; only link targets changed. Previous versions and checksums remain in Git history.
+
 Three research notes on ordinary superpermutations and an exact extremal problem for group walks. Each permutation must occur as a contiguous substring.
 
 ## Note III · Exact local replacements and verifiable strings
