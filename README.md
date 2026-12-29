@@ -2,7 +2,15 @@
 
 Link maintenance: the Descent and Switches PDFs were updated after the GitHub username change; only link targets changed. Previous versions and checksums remain in Git history.
 
-Three research notes on ordinary superpermutations and an exact extremal problem for group walks. Each permutation must occur as a contiguous substring.
+Four research notes on ordinary superpermutations and an exact extremal problem for group walks. Each permutation must occur as a contiguous substring.
+
+## Note IV · A stronger lower bound for every n ≥ 15
+
+[Research note and derivation](GENERAL.md) · [Lean statement](GeneralBound.lean) · [Exact calculator](general.py) · [Values for n = 15–50](verification/general.csv)
+
+For every alphabet size **n ≥ 15**, the new bound strictly improves the bundled formula for [Almanac bound 65](https://superpermutations.com/b/65). With $s=n-1$, the gain is at least $\lceil s!/(2^{s+1}s^8)\rceil$. At 15, 16 and 17 symbols the respective gains are 49, 148 and 9. The theorem concerns lower bounds. It leaves shortest lengths at n = 6–10 unresolved by this work.
+
+Run `lake build GeneralBound` and `bash check-general.sh` for the proof, or `python3 general.py --n 17` for a single calculation. The main theorem is `Superviber.word_improvement`.
 
 ## Note III · Exact local replacements and verifiable strings
 
@@ -19,7 +27,7 @@ For every n ≥ 5, a specified local covering problem has minimum length 2n²+n+
 | 9 | 408,689 | 5¹⁷⁸ × 2²¹ | 2¹⁷⁸ |
 | 10 | 4,034,853 | 5¹¹⁷² | 2¹¹⁷² |
 
-These lengths and the seven-symbol catalogue are prior work. The counts give lower bounds at fixed lengths. Global minimality remains open for n = 7–10. See [data credits](search/NOTICE). Note III uses written proofs and reproducible finite searches. The Lean results below concern notes I and II.
+These lengths and the seven-symbol catalogue are prior work. The counts give lower bounds at fixed lengths. Global minimality remains open for n = 7–10. See [data credits](search/NOTICE). Note III uses written proofs and reproducible finite searches. Notes I, II and IV contain Lean proofs.
 
 ```sh
 cd search

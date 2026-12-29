@@ -1,3 +1,13 @@
+2026-12-29 research note IV
+
+The Peak, Strip, Sixteen and GeneralBound modules extend the chain and
+slot arguments credited below. Portions of the endpoint, extraction and
+counting proofs adapt DirectedPacking, pairs.PaidOne, MixedPatterns,
+TwoSidedActual, TwoSidedLedger, TwoSidedPrice, TwoSidedTransfer,
+TwoSidedFinish, PaidGroupActual, PaidBranchFinish and earlier modules
+in this repository. The sources in source/ retain their existing notices.
+The new proof and general.py are distributed under the repository license.
+
 2026-12-17 research note III and search software
 See search/NOTICE and search/data/halfar-NOTICE for data sources and credits.
 

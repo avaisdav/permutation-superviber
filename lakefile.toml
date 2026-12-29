@@ -1,6 +1,6 @@
 name = "general_superpermutation_lower"
 version = "0.1.0"
-defaultTargets = ["AlmanacSolution","WindowBound"]
+defaultTargets = ["AlmanacSolution","WindowBound","GeneralBound"]
 
 [[require]]
 name = "mathlib"
@@ -24,5 +24,14 @@ name = "Flank"
 roots = ["FlankCoordinates","FlankGeometry","FlankCount","FlankLedger","FlankBound","FlankCompare","FlankExamples","FlankResult"]
 
 [[lean_lib]]
+# second return
+name = "PeakFamily"
+roots = ["Peak", "PeakReturn", "PeakBound", "PeakOrder", "PeakCompare", "PeakExamples"]
+
+[[lean_lib]]
 name = "Descent"
 roots = ["ReturnDescent","ReturnCore","ReturnGroup","ReturnLedger","ReturnBound","Window","WindowBound"]
+
+[[lean_lib]]
+name = "StripFamily"
+roots = ["StripCount","StripLedger","StripPrice","StripCollision","StripCycles","StripReturn","StripBound","StripCompare","StripExamples","Sixteen","SixteenCount","SixteenBound","GeneralBound"]

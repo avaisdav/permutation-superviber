@@ -1,0 +1,28 @@
+Lean v4.35.0, Linux x86-64
+$ lake build GeneralBound
+warning: manifest out of date: source kind (git/path) of dependency 'mathlib' changed; use `lake update mathlib` to update it
+info: SixteenCount.lean:94:0: 'Sixteen.group_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: PeakBound.lean:168:0: 'Peak.word_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: PeakOrder.lean:79:0: 'Peak.enough' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: PeakCompare.lean:139:0: 'Peak.improvement' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: PeakCompare.lean:140:0: 'Peak.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: PeakExamples.lean:42:0: 'Peak.minimum15' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: PeakExamples.lean:43:0: 'Peak.minimum18' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: StripCycles.lean:153:0: 'Strip.closeA' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: StripCycles.lean:154:0: 'Strip.closeB' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: StripCollision.lean:106:0: 'Strip.actual_cut' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: StripLedger.lean:78:0: 'Strip.ledger' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: StripReturn.lean:96:0: 'Strip.retA' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: StripReturn.lean:97:0: 'Strip.retB' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: StripBound.lean:188:0: 'Strip.word_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: StripCompare.lean:97:0: 'Strip.improvement' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: StripExamples.lean:59:0: 'Strip.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: StripExamples.lean:60:0: 'Strip.minimum17' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: StripExamples.lean:61:0: 'Strip.minimum20' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: SixteenBound.lean:214:0: 'Sixteen.word' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: GeneralBound.lean:181:0: 'Superviber.all_words' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: GeneralBound.lean:182:0: 'Superviber.strict' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: GeneralBound.lean:183:0: 'Superviber.word_improvement' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (3402 jobs).
+$ python3 -B general.py --through 500 --quiet
+Verified 486 sizes from 15 to 500.
