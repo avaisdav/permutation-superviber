@@ -2,7 +2,23 @@
 
 Link maintenance: the Descent and Switches PDFs were updated after the GitHub username change; only link targets changed. Previous versions and checksums remain in Git history.
 
-Four research notes on ordinary superpermutations and an exact extremal problem for group walks. Each permutation must occur as a contiguous substring.
+Five research notes on ordinary superpermutations and an exact extremal problem for group walks. Each permutation must occur as a contiguous substring.
+
+## Note V · Exact minima of the normalized improvement
+
+[Research note and proof](LIFT.md) · [Main Lean theorem](LiftMin.lean) · [Calculator](lift.py) · [Return table](verification/lift-lines.csv)
+
+For $s=n-1$, divide the improvement of Note IV over [Bucciotti’s bound 65](https://superpermutations.com/b/65) by $s!/s^{14}$. **For every starting size $N\ge15$, the smallest normalized improvement occurs uniquely at the first size in $65,101,137,173,\ldots$ that is at least $N$.** This determines the best constant on each infinite tail of the two integer formulas.
+
+In particular every superpermutation on $n\ge15$ letters has length at least
+
+$$
+B_{65}(n)+\left\lceil 6314\,\frac{(n-1)!}{(n-1)^{14}}\right\rceil.
+$$
+
+The largest eventual integer coefficient is 6453. It works for every size from **21,522** onward and fails at 21,521 for this comparison. See the [cutoff theorem](LiftCutoff.lean) and [all 140 integer thresholds](verification/lift-cutoffs.csv). The note also gives an exact order formula for an infinite family of return permutations using at most four affine functions and a least common multiple. The values of the underlying word bound are unchanged from Note IV. The sharpness statements apply to the comparison, leaving the actual shortest lengths open wherever they were previously unknown.
+
+Run `lake build LiftCutoff` for all the proofs and `bash check-lift.sh` to replay the main theorems through `LiftMin`. Run `python3 -B lift.py --tail 66` for a worked case or `python3 -B lift.py --check 1000` for the finite cross-check.
 
 ## Note IV · A stronger lower bound for every n ≥ 15
 
@@ -27,7 +43,7 @@ For every n ≥ 5, a specified local covering problem has minimum length 2n²+n+
 | 9 | 408,689 | 5¹⁷⁸ × 2²¹ | 2¹⁷⁸ |
 | 10 | 4,034,853 | 5¹¹⁷² | 2¹¹⁷² |
 
-These lengths and the seven-symbol catalogue are prior work. The counts give lower bounds at fixed lengths. Global minimality remains open for n = 7–10. See [data credits](search/NOTICE). Note III uses written proofs and reproducible finite searches. Notes I, II and IV contain Lean proofs.
+These lengths and the seven-symbol catalogue are prior work. The counts give lower bounds at fixed lengths. Global minimality remains open for n = 7–10. See [data credits](search/NOTICE). Note III uses written proofs and reproducible finite searches. Notes I, II, IV and V contain Lean proofs.
 
 ```sh
 cd search

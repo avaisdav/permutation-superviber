@@ -1,3 +1,11 @@
+2026-12-29 research note V
+
+The Lift modules, lift.py and LIFT.md extend Note IV. They use the cell
+maps, chain transfer and return parameters credited below. LiftCompare
+adapts the rounding lemmas in PeakCompare. The bound used as a reference
+is Bruno Bucciotti's Almanac entry 65. The new material is distributed
+under the repository license.
+
 2026-12-29 research note IV
 
 The Peak, Strip, Sixteen and GeneralBound modules extend the chain and

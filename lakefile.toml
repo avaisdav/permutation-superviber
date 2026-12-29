@@ -1,6 +1,6 @@
 name = "general_superpermutation_lower"
 version = "0.1.0"
-defaultTargets = ["AlmanacSolution","WindowBound","GeneralBound"]
+defaultTargets = ["AlmanacSolution","WindowBound","GeneralBound","LiftGeneral","LiftMin","LiftCutoff"]
 
 [[require]]
 name = "mathlib"
@@ -35,3 +35,7 @@ roots = ["ReturnDescent","ReturnCore","ReturnGroup","ReturnLedger","ReturnBound"
 [[lean_lib]]
 name = "StripFamily"
 roots = ["StripCount","StripLedger","StripPrice","StripCollision","StripCycles","StripReturn","StripBound","StripCompare","StripExamples","Sixteen","SixteenCount","SixteenBound","GeneralBound"]
+
+[[lean_lib]]
+name = "LiftFamily"
+roots = ["LiftDef","LiftMap","LiftStride","LiftTrace","LiftTable","LiftOrder","LiftPeak","LiftEnvelope","LiftCompare","LiftSharp","LiftGeneral","LiftSeries","LiftTail","LiftLimit","LiftAway","LiftMin","LiftCutoff"]
