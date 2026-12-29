@@ -126,6 +126,40 @@ def cutoffs():
     assert target == floor(C)+1
 
 
+def verify_crossings():
+    """Independently check all 598 progression points using integer division.
+
+    For y = X/Y, clear X in the transfer with slope v - 1/y and
+    endpoint price b + z/(2*y). Update the factorial by 36 factors.
+    """
+    table = list(cutoffs())
+    assert len(table) == 140 and table[-1] == (6453, 21522, 21557)
+    f, index = 1, 0
+    for p in range(65, 21558, 36):
+        m, s = p//3, p-1
+        for j in range(1 if p == 65 else s-35, s+1):
+            f *= j
+        d = general.efficient_return(m)-1
+        b, v, q = m*(2*m+1), 2*(m*m+m-1), 2*m*m+4*m
+
+        def result(x, y, z):
+            t = v*x-y
+            num = ((s-2)*t-2*x)*f - 2*(s-1)*t - 4*b*x - 2*z*y
+            den = (s*s-2*s-2)*t-2*s*x
+            assert den > 0
+            return -((-num)//den)
+
+        diff = result(q*d-1, q, 9)-result(d, 1, 3)
+        lo, hi = bracket(p)
+        scaled = diff*s**14
+        assert lo.numerator*f <= scaled*lo.denominator
+        assert scaled*hi.denominator <= hi.numerator*f
+        while index < len(table) and table[index][0]*f <= scaled:
+            assert table[index] == (6314+index, 15 if p == 65 else p-35, p)
+            index += 1
+    assert index == 140 and f == factorial(21556)
+
+
 def check(bound):
     """Compare explicit permutations, uncompressed prices and all tail choices."""
     if bound < 101:
@@ -167,7 +201,8 @@ def check(bound):
     print(f"Verified exact orders against explicit permutations for 4 <= m <= {bound}.")
     print(f"Verified both rounded bounds for 15 <= n <= {end}.")
     print(f"Verified every suffix minimum in this interval, ending at {end}.")
-    assert list(cutoffs())[-1] == (6453, 21522, 21557)
+    verify_crossings()
+    print("Checked both integer ceilings at all 598 progression points through n = 21557.")
     print("Checked the rational enclosures for all 140 integer targets, 6314 through 6453.")
     print("All comparisons used exact integers or fractions.")
 

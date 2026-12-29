@@ -1,5 +1,6 @@
 Verified exact orders against explicit permutations for 4 <= m <= 1000.
 Verified both rounded bounds for 15 <= n <= 1001.
 Verified every suffix minimum in this interval, ending at 1001.
+Checked both integer ceilings at all 598 progression points through n = 21557.
 Checked the rational enclosures for all 140 integer targets, 6314 through 6453.
 All comparisons used exact integers or fractions.
