@@ -1,0 +1,23 @@
+$ lake build CrossGeneral
+Build excerpt. Local path dependencies were used in the verification workspace.
+warning: manifest out of date: source kind (git/path) of dependency 'mathlib' changed; use `lake update mathlib` to update it
+info: CrossPower.lean:102:0: 'Cross.powerA' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossSlots.lean:106:0: 'Cross.far_flip' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossSlots.lean:107:0: 'Cross.slot_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossHit.lean:74:0: 'Cross.collision' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossFrame.lean:105:0: 'Cross.alignment' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossA.lean:27:0: 'Cross.avoidA' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossB.lean:100:0: 'Cross.avoidB' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossCoord.lean:148:0: 'Cross.coordinateB' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossExamples.lean:64:0: 'Cross.bracket' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossBound.lean:189:0: 'Cross.word_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossEnvelope.lean:52:0: 'Cross.tight_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossCompare.lean:178:0: 'Cross.strip_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossPeak.lean:51:0: 'Cross.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossGeneral.lean:166:0: 'Cross.best' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossGeneral.lean:167:0: 'Cross.equality_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossGeneral.lean:168:0: 'Cross.word' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossGeneral.lean:169:0: 'Cross.integer_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+Build completed successfully (3426 jobs).
+$ python3 -B cross.py --check 1000
+Checked 15 through 1000. Minimum at n=29, coefficient=11372113737591138902258/3784415134680984375

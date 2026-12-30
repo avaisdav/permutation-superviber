@@ -1,3 +1,12 @@
+2026-12-30 research note VI
+
+The Cross modules, cross.py, check-cross.sh and CROSS.md extend Notes IV
+and V. The proof adapts the Strip and Lift results, their counting and
+comparison arguments, and the chain-transfer machinery credited below.
+The reference bound is Bruno Bucciotti's Almanac entry 65. The new
+material was developed using OpenAI ChatGPT at Ava's request and is
+distributed under the repository license.
+
 2026-12-29 research note V
 
 The Lift modules, lift.py and LIFT.md extend Note IV. They use the cell

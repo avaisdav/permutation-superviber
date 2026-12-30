@@ -2,7 +2,21 @@
 
 Link maintenance: the Descent and Switches PDFs were updated after the GitHub username change; only link targets changed. Previous versions and checksums remain in Git history.
 
-Five research notes on ordinary superpermutations and an exact extremal problem for group walks. Each permutation must occur as a contiguous substring.
+Six research notes on ordinary superpermutations and an exact extremal problem for group walks. Each permutation must occur as a contiguous substring.
+
+## Note VI · Earlier collisions and a stronger general lower bound
+
+[Research note and proof](CROSS.md) · [Main Lean theorem](CrossGeneral.lean) · [Exact calculator](cross.py) · [Build checks](verification/cross-build.log)
+
+For every $n\ge15$, write $s=n-1$. Every ordinary superpermutation has length at least
+
+$$
+B_{65}(n)+\left\lceil3004\,\frac{s!}{s^{13}}\right\rceil.
+$$
+
+The two earlier collisions reduce a run-length sum from $2m^2+4m$ to $m+6$ for $n=3m+2$, $m\ge5$. This raises the previous lower bound by **46 at 17 letters**, **159,556 at 20** and **18,994,402 at 23**. For the new formula compared with [Almanac bound 65](https://superpermutations.com/b/65), the exact minimum coefficient is $3004.985799\ldots$, attained only at $n=29$. This comparison leaves the exact shortest lengths open.
+
+Run `lake build CrossGeneral`, then `bash check-cross.sh` for proof replay or `python3 -B cross.py --check 1000` for the independent finite check.
 
 ## Note V · Exact minima of the normalized improvement
 
