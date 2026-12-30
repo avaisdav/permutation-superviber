@@ -22,6 +22,16 @@ Here $C$ is [Cross.lowerAll](CrossGeneral.lean). The normalized difference $(C(n
 | 23 | 27027341914077580397115 | 18994402 | 21177597 |
 | 29 | 9157569217692330005465038007846 | 130234645228546 | 140905789878847 |
 
+## Strict improvement on an entire residue class
+
+For every $m\ge5$ and $n=3m+2$, the gain over bound 65 **more than doubles** relative to Note IV.
+
+$$
+C(n)-B(n)>2(A(n)-B(n)).
+$$
+
+[CrossDouble](CrossDouble.lean) proves this for the two strip formulas. The previous strip equals $A(n)$ here by the maximum in Note IV and its comparison with the baseline. For $m\ge7$, substituting $m=7+x$ and $R=9+y$ gives a polynomial with nonnegative coefficients showing that the old lower denominator estimate is at least four times the new upper estimate. The rounding bounds below then give the claim, with 5, 6 and 9 evaluated directly.
+
 ## The two witnesses
 
 Use the block-aligned light segments and chain decomposition in [Note IV](GENERAL.md). Fix $n=3m+2$, $m\ge5$, and put $b=m(2m+1)-1$, $c=m-1$. Denote the two-chain blocks $(b,c),(b-1,c),(b,c-1)$ by $E,A,B'$ respectively. Let $R$ be the existing return parameter `returnOne m` for $E$ and $N=E^{R-2}$. A full return of a block permutation suffices to exclude a run. We can stop earlier when two slots inside different blocks represent the same permutation. In particular, both
@@ -65,7 +75,7 @@ For the $3m+3$ branch, [CrossPeak](CrossPeak.lean) bounds the return order by $6
 Run the following from the repository root with the pinned Lean toolchain and dependencies.
 
 ```sh
-lake build CrossGeneral
+lake build CrossDouble
 bash check-cross.sh
 python3 -B cross.py 29
 python3 -B cross.py --check 1000
