@@ -20,7 +20,7 @@ $$
 
 The coefficient is optimal for this comparison because the two rightmost terms agree at $n=p(N)$. The proof leaves the values of $A$ unchanged. It gives a stronger uniform guarantee on their difference from $B$. The optimum for $L$ itself could be larger.
 
-[Lean proof](LiftMin.lean) · [Calculator](lift.py) · [Exact return table](verification/lift-lines.csv)
+[Lean proof](LiftMin.lean) · [Calculator](lift.py) · [Exact return table](https://github.com/avaisdav/permutation-superviber/blob/83dcd52d460e8c367811c0d89f2adeca0ba0dfc5/verification/lift-lines.csv)
 
 | Starting size $N$ | Unique minimizer | Best coefficient, approximate | Largest integer coefficient |
 |---:|---:|---:|---:|
@@ -51,7 +51,7 @@ The quantitative statements are [Lift.estimate](LiftTail.lean), [Lift.threshold,
 
 **Exact cutoff.** The coefficient 6453 works for every $n\ge N$ in the comparison of Theorem 1 if and only if $N\ge21522$. The [Lean proof](LiftCutoff.lean) shows $g(21521)<6453$ from the upper estimate and $g(21557)\ge6453$ from the unexpanded denominator in Section 2. Theorem 1 then covers every size from 21522 onward, including the 35 sizes before 21557.
 
-The [integer cutoff table](verification/lift-cutoffs.csv) gives the first valid starting size for each of the 140 targets from 6314 to 6453. Its intermediate entries are separate rational calculations in Python. On the minimizing progression, the principal term in Section 2 gives $g(n)$ within $2s^{14}/s!\le1/s^2$. For each of the 598 progression points from 65 through 21557 the two endpoints have the same floor. The script checks this before recording the first crossing of each integer. A second check clears the price denominators and computes both ceilings directly with integer division at every one of the 598 points, including the factorial at 21556. It compares the exact gain to both ends of the enclosure and reconstructs every crossing. No floating-point comparison is used.
+The [integer cutoff table](https://github.com/avaisdav/permutation-superviber/blob/83dcd52d460e8c367811c0d89f2adeca0ba0dfc5/verification/lift-cutoffs.csv) gives the first valid starting size for each of the 140 targets from 6314 to 6453. Its intermediate entries are separate rational calculations in Python. On the minimizing progression, the principal term in Section 2 gives $g(n)$ within $2s^{14}/s!\le1/s^2$. For each of the 598 progression points from 65 through 21557 the two endpoints have the same floor. The script checks this before recording the first crossing of each integer. A second check clears the price denominators and computes both ceilings directly with integer division at every one of the 598 points, including the factorial at 21556. It compares the exact gain to both ends of the enclosure and reconstructs every crossing. No floating-point comparison is used.
 
 ## 1. A finite procedure for an unbounded permutation order
 
@@ -63,7 +63,7 @@ $$
 r(m)=\operatorname{lcm}_{(u,v)\in E_a}(u+vt),\qquad |E_a|\le4.
 $$
 
-The [table](verification/lift-lines.csv) gives the pairs. For every $m\ge4$, $r(m)\le(3m+2)^4$. This degree is attained on an infinite progression. Precisely,
+The [table](https://github.com/avaisdav/permutation-superviber/blob/83dcd52d460e8c367811c0d89f2adeca0ba0dfc5/verification/lift-lines.csv) gives the pairs. For every $m\ge4$, $r(m)\le(3m+2)^4$. This degree is attained on an infinite progression. Precisely,
 
 $$
 r(59+56k)=(15+14k)(17+16k)(32+30k)(49+46k),\qquad k\ge0.
@@ -139,6 +139,6 @@ python3 -B lift.py --cutoffs
 python3 -B lift.py --check 1000
 ```
 
-The tail example returns 101 and a coefficient of about 6345.799910. The order example returns 399840. The [Python check](verification/lift-check.log) inverts explicit permutations and constructs the affine rows from first returns at quotient 0 and 1, separately from Lean’s trace calculation. It compares the evaluated orders with complete cycle decompositions and checks the tail formula by scanning the exact rational gains backwards. The infinite claims follow from the Lean development.
+The tail example returns 101 and a coefficient of about 6345.799910. The order example returns 399840. The [Python check](https://github.com/avaisdav/permutation-superviber/blob/83dcd52d460e8c367811c0d89f2adeca0ba0dfc5/verification/lift-check.log) inverts explicit permutations and constructs the affine rows from first returns at quotient 0 and 1, separately from Lean’s trace calculation. It compares the evaluated orders with complete cycle decompositions and checks the tail formula by scanning the exact rational gains backwards. The infinite claims follow from the Lean development.
 
-The build includes the cutoff corollaries. The additional export script targets the main theorems through `LiftMin`. The [fresh Lean kernel replay](verification/lift-kernel.log) accepted that export. [NanoDa](verification/lift-nanoda.log) independently checked all 28,549 declarations with zero errors. The [build and axiom report](verification/lift-build.log) lists the principal statements. The proof uses the pinned upstream dependencies and the attribution in [NOTICE](NOTICE). The general comparison refers specifically to [Almanac entry 65](https://superpermutations.com/b/65). Nothing here establishes a priority claim over unpublished work or a globally shortest word.
+The build includes the cutoff corollaries. The additional export script targets the main theorems through `LiftMin`. The [fresh Lean kernel replay](https://github.com/avaisdav/permutation-superviber/blob/83dcd52d460e8c367811c0d89f2adeca0ba0dfc5/verification/lift-kernel.log) accepted that export. [NanoDa](https://github.com/avaisdav/permutation-superviber/blob/83dcd52d460e8c367811c0d89f2adeca0ba0dfc5/verification/lift-nanoda.log) independently checked all 28,549 declarations with zero errors. The [build and axiom report](https://github.com/avaisdav/permutation-superviber/blob/83dcd52d460e8c367811c0d89f2adeca0ba0dfc5/verification/lift-build.log) lists the principal statements. The proof uses the pinned upstream dependencies and the attribution in [NOTICE](NOTICE). The general comparison refers specifically to [Almanac entry 65](https://superpermutations.com/b/65). Nothing here establishes a priority claim over unpublished work or a globally shortest word.
