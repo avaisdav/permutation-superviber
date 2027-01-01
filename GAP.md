@@ -2,7 +2,7 @@
 
 Research draft VII · 1 January 2027 · Ava Davis (@avaisdav)
 
-This is a proposed improvement to [Note VI](CROSS.md). It is outside submission L-0073. The proof below is a mathematical argument. [GapDraft.lean](GapDraft.lean) is a partial, uncompiled formalization. In particular the final Lean theorem has an explicit hypothesis for 29. OpenAI ChatGPT developed the argument and drafted this text and code at Ava's direction. No independent review or priority claim is implied.
+This is a proposed improvement to [Note VI](CROSS.md). It is outside submission L-0073. The word bound has a mathematical argument and an uncompiled Lean draft. The exact enumeration and stability claims have paper proofs and independent finite checks. OpenAI ChatGPT developed the argument and drafted this text and code at Ava's direction. No independent review or priority claim is implied.
 
 ## Result and scope
 
@@ -69,6 +69,56 @@ Integer rounding gives the displayed maximum as an upper bound.
 
 In particular, among affine bounds $\ell\le a(L+1)+b$ valid for the relaxation, the least slope is $d-1/M$ and the least intercept at this slope is $3-2/M$. Equality holds whenever $L=m+kM$ with $k\ge0$. This identifies the limitation of these seven constraints for the affine counting step.
 
+## All extremizers and a stability interval
+
+The following result concerns literal strings over the abstract alphabet. Take $A,B$ distinct and of cost one. Write $q=\lfloor(L+2)/M\rfloor$ for $L>0$ and define
+
+$
+F(x)=\sum_{j=1}^m x^j,\qquad
+G(x)=(1+x+x^2+x^3)(1+F(x))-1 .
+$
+
+**Counting theorem.** The number of distinct longest strings of cost $L$ obeying the seven exclusions is exactly
+
+$
+\boxed{[x^L]\,(1+F(x))G(x)^q.}
+$
+
+Thus at $L=m+kM$ the maximizer is unique. At $L=m+kM-1$ there are $1+2k$ maximizers. These follow from the leading and next coefficients of the two factors. In particular, for $m=5,d=29$ the counts for $L=5,6,\ldots,13$ are $1,20,20,18,14,10,6,3,1$.
+
+More generally, let $U(y)=y+\cdots+y^{d-1}$ and $V(y)=y+\cdots+y^{d-2}$. For every $0\le h\le d-5$ the number of strings exactly $h$ below the optimum in length is
+
+$
+\boxed{[x^L y^{q+h}]\;
+\frac{(F(x)+U(y)G(x))(1+U(y))}{1-V(y)G(x)}.}
+$
+
+**Proof of stability.** Put $\Phi(X)=M|X|-(Md-1)L$ and $K=Md+2M-3$. The affine inequality proved above says $\Phi(X)\le K$. At distance $h$ below the optimum the slack is
+
+$
+K-\Phi(X)=M(q+1)-L-3+Mh\le M-1+Mh.
+$
+
+The score is additive under concatenation and any substring still satisfies all seven exclusions. A heavy gap splits the word into two substrings and contributes at most $M-2(Md-1)$. The slack is then at least $(d-3)M+1$. Two adjacent gaps similarly force slack at least $(d-4)M+1$, by deleting both at once and bounding the two remaining parts by $K$ each. A gap at either endpoint forces slack at least $(d-1)M-1$ by deleting that gap. All three exceed the allowed slack for $h\le d-5$. Therefore every gap has cost one, and all $L+1$ runs of E have positive length. The same proof works at $h=d-4$ when $L=m+kM$.
+
+**Unique decomposition.** An internal run cannot have length $d$. The next gap would be B, forbidden by $E^dBE$, or A, forbidden by $BE^dA$ or $EAE^dA$. Split the gap sequence at each run shorter than $d-1$. Each nonempty group consists of $i$ B gaps followed by $j$ A gaps, with $0\le i\le3$ and $0\le j\le m$. Exactly these choices are counted by $G$. A first run of length $d$ forces the first group to consist solely of A gaps, counted by $F$. Conversely the specified choices satisfy every ban, since the long repeated patterns cannot cross a split.
+
+Mark losses from the reference value $d(L+1)+2$ by $y$. The first run and first group contribute $F+UG$. Each further group and its preceding split contribute $VG$, because a separating run of length $r$ costs $d-1-r$ in length. The terminal run contributes $1+U$. Multiplication gives the stated rational series. The argument proves both directions and each string is counted once.
+
+**At the maximum.** With a full initial run and $t$ splits, capacity is $m+tM$, so $t\ge q$. Consequently $t=q$, every split costs one, and the terminal run is full. The count is $[x^L]FG^q$. With a shorter initial run, capacity is $(t+1)M$ and the initial loss is at least one. Since $L>(q-1)M$, we need $t\ge q-1$. Equality in the length forces exactly $q$ groups, an initial run of length $d-1$, all split costs one and a full terminal run. This contributes $[x^L]G^q$, zero when $q=0$ and $L>0$. Summing proves the counting theorem.
+
+## A suffix proof of the affine inequality
+
+[GapLedger.lean](GapLedger.lean) uses a second proof of the upper bound, without estimating the number of exceptional groups. After the initial E run, read one gap and its following run of $r$ copies of E at a time. For a unit gap this adds $1+M(r+1-d)$ to the score. The potential is an upper bound on the remaining score.
+
+| State | Potential | Meaning |
+|---|---:|---|
+| Unrestricted | $4M$ | No extra restrictions on the next gap |
+| Blocked | $0$ | Neither A nor B can be followed by E at this position |
+| Active $(u,v)$ | $M+u+v$ | Remaining capacities for A and B in the current group |
+
+A positive preceding run activates the $EAE^dA$ rule. An ordinary fresh group has $(u,v)=(m,3)$. A full initial run instead starts at $(m,0)$. A regular B step spends one B place, while an A step spends one A place and sets the B capacity to zero. A shorter positive run resets both capacities. A full run following a unit gap from an active state blocks the next positive unit step. An empty run or a heavy gap costs at least $4M$ in score and permits a restart. These inequalities also cover the unrestricted state and the empty suffix. The initial run and its remaining potential sum to at most $K$.
+
 ## Transfer to the word problem
 
 Take $R=\mathrm{returnOne}(m)\ge9$, $D=d-1/M$, $p_0=m(2m+1)$ and $\mu=m^2+m-1$. In place of the prices in [CrossPrice](CrossPrice.lean) take
@@ -93,6 +143,16 @@ $$
 
 At 29 the fraction before the ceiling is exactly $157326867678310144212525436107651508/14408701$. The gain over $B_{65}$ is 176148027358612, exceeding $3005\cdot28!/28^{13}$. For all other $n\ge15$, use [Cross.away](CrossGeneral.lean). This proves the proposed coefficient on paper subject to the inherited transfer. No optimality is asserted for 3005.
 
-## Formalization status
+## Reproduction and status
 
-The draft separates the two slot lemmas, the algebra of (1)–(3), the transfer algebra, the numerical evaluation and the reduction to 29. The missing Lean steps are the list decomposition proving (1)–(3) from the seven exclusions, its connection to greedyChunks, admissibility and the final actual-packing instantiation. The equality construction is also a paper proof. No computer-checked claim is made for this branch. In a checkout with the pinned environment, build CrossGeneral and then run Lake's Lean on GapDraft.lean.
+Run `node gap-check.mjs` with a modern Node installation. [The standalone check](gap-check.mjs) builds a prefix automaton directly from the seven literal bans. It propagates lengths and multiplicities at fixed cost with a weight-two letter C available. Every transition spelling E has zero cost and the E transitions form an acyclic graph. Retaining the longest prefixes at each cost and state is sufficient because all continuations from that state are identical. For the stability check the program keeps the required additional lengths.
+
+In the JavaScript run, the automaton and the coefficient formulas agreed on 3,424 maximum lengths and multiplicities across 59 parameter pairs, then on 4,305 additional multiplicities below the maximum. The maximum tests include the parameters for 17, 20 and 29. The additional tests use $5\le m\le9$, $6\le d\le12$ and costs through $3(m+3)$. Exact integer arithmetic also reproduced the three proposed word bounds. These checks concern the stated formulas, without enumerating actual superpermutations.
+
+The draft is a separate Lake target. In the pinned checkout use `lake build GapFamily` and inspect the axiom reports at the ends of the files. This target has not been compiled here. Elaboration and kernel acceptance remain open. The candidate proof is split across three modules.
+
+- [GapDraft.lean](GapDraft.lean) gives the two collision exclusions, price algebra, evaluation at 29 and reduction to that case.
+- [GapLedger.lean](GapLedger.lean) gives a suffix induction directly from the seven factor exclusions.
+- [GapBound.lean](GapBound.lean) connects interior chunks to the induction, adapts the price and packing arguments in Note VI and supplies the case at 29 in `Cross.Gap.integer_word`.
+
+The equality construction, enumeration and stability results are on paper only. The family does not change the default build or the submitted Note VI.
