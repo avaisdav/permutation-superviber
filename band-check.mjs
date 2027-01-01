@@ -73,8 +73,8 @@ function witness(m) {
 function add(...lists){let p=[];for(let l of lists)for(let i=0;i<l.length;i++)p[i]=(p[i]??0n)+BigInt(l[i]);return p}
 function mul(...lists){return lists.reduce((a,b)=>{let c=Array(a.length+b.length-1).fill(0n);a.forEach((x,i)=>b.forEach((y,j)=>c[i+j]+=BigInt(x)*BigInt(y)));return c},[1n])}
 function pow(p,k){return mul(...Array(k).fill(p))}
-function radpoly(b,coef=7515,q=3){let m=[b,1],s=[3*b+1,3],D=add(mul([7*b+3,7],[11*b+3,11]),[-36]),z=add(mul(add(pow(s,2),mul([-2],s),[-2]),add(mul([2],pow(m,2)),mul([2],m),[-2])),mul([-2],s));return add(mul([8*36**2],pow(s,13)),mul([-coef],[b+q,1],pow(D,2),pow(z,2)))}function nu(b,isHot){
-let m=[b,1],s=[3*b+1,3],w=isHot?m:[b+3,1],d=isHot?add(mul([7*b+3,7],[11*b+3,11]),[-36]):add(mul([2*b+1,2],[7*b+2,7]),[-9]),z=add(mul(add(pow(s,2),mul([-2],s),[-2]),add(mul([2],pow(m,2)),mul([2],m),[-2])),mul([-2],s));return add(mul([4*5929*(isHot?36:9)**2],pow(s,14)),mul([-1],add(mul([25509168],s),[5929]),w,pow(d,2),pow(z,2)))
+function radpoly(b,coef=7515,q=3){let m=[b,1],s=[3*b+1,3],D=add(mul([7*b+3,7],[11*b+3,11]),[-36]),z=add(mul(add(pow(s,2),mul([-2],s),[-2]),add(mul([2],pow(m,2)),mul([2],m),[-2])),mul([-2],s));return add(mul([8*36**2],pow(s,13)),mul([-coef],[b+q,1],pow(D,2),pow(z,2)))}function second(b,isHot){
+let m=[b,1],s=[3*b+1,3],w=isHot?m:[b+3,1],d=isHot?add(mul([7*b+3,7],[11*b+3,11]),[-36]):add(mul([2*b+1,2],[7*b+2,7]),[-9]),z=add(mul(add(pow(s,2),mul([-2],s),[-2]),add(mul([2],pow(m,2)),mul([2],m),[-2])),mul([-2],s));return add(mul([4*5929*77*(isHot?36:9)**2],pow(s,15)),mul([-1],add(mul([25509168],add(mul([77],s),[215]),s),[5929*77]),w,pow(d,2),pow(z,2)))
 }
 function fact(s){let f=1n;for(let i=2n;i<=s;++i)f*=i;return f}
 function value(m,kind){
@@ -108,15 +108,17 @@ function peakOrder(m) {
   }
   return order
 }
-for(let m=4;m<=8;m++)check(4303*peakOrder(m)<=6*(3*m+2)**5,'small peak case')
-check(148n*15n**13n>4303n*fact(15n),'n=16')
+for(let m=4;m<=9;m++)check(5161*peakOrder(m)<=6*(3*m+2)**5,'small peak case')
+check(148n*15n**13n>5161n*fact(15n),'n=16')
+check(5161n*5929n*77n*14n>25509168n*(77n*14n+215n),'uniform peak margin')
+check(fact(22n)>=4n*22n**15n && 11n**15n<=5n*10n**15n,'factorial growth')
 const through=502
 for (const hot of [false,true]) {
-  const p=nu(7,hot)
+  const p=second(7,hot)
   check(p.every(x=>x>=0n) && p[0]>0n && (!hot||p[14]===0n),'envelope')
 }
 check(radpoly(10).every(x=>x>0n),'note VII')
-check(add(mul([6],pow([95,84],5)),mul([-4303],[8,7],[9,8],[17,15],[26,23])).every(x=>x>0n),'peak')
+check(add(mul([6],pow([95,84],5)),mul([-5161],[8,7],[9,8],[17,15],[26,23])).every(x=>x>0n),'peak')
 let tested=0
 for(let m=5;m<=through;++m){
   const hot=m%12===9 || m%12===11
@@ -129,7 +131,7 @@ for(let m=5;m<=through;++m){
   const s=BigInt(3*m+1),f=fact(s)
   check(v8>=v7 && v7>=v6,'comparison')
   check(m===9?(v7-base===176148027358612n):(v7-base)*s**13n>=3757n*f,'note VII floor')
-  check((v8-base)*s**13n*5929n>25509168n*f,'note VIII floor')
+  check((v8-base)*s**14n*5929n*77n>25509168n*(77n*s+215n)*f,'note VIII floor')
   if(hot && m<12)console.log('n, B65, VII, VIII, gain over VII',String(s+1n),String(base),String(v7),String(v8),String(v8-v7))
 }
 console.log('Checked',tested,'slot witnesses and',through-4,'strip sizes')
