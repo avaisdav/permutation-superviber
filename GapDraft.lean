@@ -1,8 +1,7 @@
 import CrossGeneral
 
-/-! Note VII, uncompiled research draft. See GAP.md for the combinatorial
-argument and the precise remaining formalization work. The last theorem
-is explicitly conditional on the new word bound at 29. -/
+/-! Note VII, uncompiled research draft. GapLedger proves the counting lemma
+and GapBound supplies the hypothesis used by gain3005 below. -/
 namespace Cross
 open SuperpermutationLowerBound SuperpermutationLowerBound.Refinement
 open SuperpermutationLowerBound.Refinement.ChainReturns
@@ -28,12 +27,12 @@ theorem trimA (m : ℕ) (hm : 5 ≤ m) (hn : 7 ≤ 3*m+1)
   · simpa [arc,leftUnit] using pair_start (onePeriod m-1-1) (m-1) y (by omega) []
 
 /-- Only one further full cell is needed after the fourth B. -/
-theorem trimB (m : ℕ) (hm : 5 ≤ m) (hn : 7 ≤ 3*m+1)
+theorem trimBE (m : ℕ) (hm : 5 ≤ m) (hn : 7 ≤ 3*m+1)
     {hk : 7 ≤ 3*m+2} {p : OverlapPath (3*m+2)} {hp : IsBlockAligned p}
     (seg : BlockAlignedLightSegment hk p hp) :
-    ¬ CellFactor (3*m+1-2) (pathB m ++ [false]) seg.deficitString := by
+    ¬ CellFactor (3*m+1-2) (pathB m ++ eff (onePeriod m-1) (m-1)) seg.deficitString := by
   have hb : 2*m+3 ≤ onePeriod m := by unfold onePeriod; nlinarith
-  apply collision _ hn seg [] (pathB m) [false] (2*m-2) (3*m-6) 0 0 0 0
+  apply collision _ hn seg [] (pathB m) (eff (onePeriod m-1) (m-1)) (2*m-2) (3*m-6) 0 0 0 0
     _ _ (by omega) (by omega) (by omega) (by omega)
     (alignB m hm hn (fun i hi => coordinateB m i hm hi))
   · have hh : pathB m = arcB m ++ (band m ++ repeatedCells (arcB m ++ band m) 2 ++ arcB m) := by
@@ -41,28 +40,9 @@ theorem trimB (m : ℕ) (hm : 5 ≤ m) (hn : 7 ≤ 3*m+1)
     rw [hh]
     apply pair_start
     omega
-  · exact ⟨[], rfl⟩
+  · simpa [eff] using pair_start (onePeriod m-1) (m-1) 0 (by omega) []
 
 namespace Gap
-
-/-- Weighted certificate. S counts missing E's in positive short runs only.
-I denotes a full initial run. Z counts empty runs, H excess weight. -/
-theorem budget (d M L H Z S I F len : ℚ)
-    (hd : 6 ≤ d) (hM : 8 ≤ M) (hH : 0 ≤ H) (hZ : 0 ≤ Z)
-    (hi : I ≤ 1)
-    (capacity : L + 3*I ≤ M*(1 + H + 2*Z + S) + 2*H + Z)
-    (full : F ≤ I + 1 + 2*Z + 2*H)
-    (mass : len = d*(L-H+1) + F - S - (d-1)*Z) :
-    M*len + L + 3 ≤ M*(d*(L+1)+3) := by
-  have h0 : 0 ≤ M := by linarith
-  have h1 := mul_le_mul_of_nonneg_left full h0
-  have h2 := mul_nonneg (sub_nonneg.mpr hd) (mul_nonneg h0 hH)
-  have h3 := mul_nonneg (sub_nonneg.mpr hd) (mul_nonneg h0 hZ)
-  have h4 := mul_nonneg (sub_nonneg.mpr hM) hH
-  have h5 := mul_nonneg (sub_nonneg.mpr hM) hZ
-  have h6 := mul_nonneg (show 0 ≤ M - 3 by linarith) (sub_nonneg.mpr hi)
-  rw [mass]
-  linarith only [capacity,h1,h2,h3,h4,h5,h6,hH,hZ]
 
 def width (m : ℕ) : ℚ := (m:ℚ) + 3
 def rate (m R : ℕ) : ℚ := (R:ℚ) - 1 - 1 / width m
@@ -80,7 +60,7 @@ theorem transfer (m R : ℕ) (L len q z : ℚ)
     have idn : width m * (rate m R*(L+1) + 3 - 2/width m) =
         width m * (((R:ℚ)-1)*(L+1)+3) - L - 3 := by
       unfold rate
-      field_simp
+      field_simp [ne_of_gt hw, ne_of_gt hr]
       <;> ring
     rw [idn]
     linarith
@@ -92,7 +72,7 @@ theorem transfer (m R : ℕ) (L len q z : ℚ)
       2*rate m R*(oneMean m*q + (m:ℚ)^2 + 1) - q + 6 - 4/width m := by
     unfold price slope
     rw [hbase]
-    field_simp
+    field_simp [ne_of_gt hw, ne_of_gt hr]
     <;> ring
   rw [eqn]
   have h := mul_le_mul_of_nonneg_left loss hr.le
