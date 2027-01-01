@@ -63,8 +63,8 @@ theorem norm_solo : N (between m p) = F^p * ((K⁻¹*F) * F^p) := by
   have he : N (stretch m p) = F^p := by
     rw [stretch,repeatedCells_normalization,eff,
       completedPair_normalization _ _ _ _ (by omega) (by omega),Strip.lastG m (by omega) hn]
-    rfl
-  rw [between,cellNormalization_append,cellNormalization_append,h,he]
+    all_goals rfl
+  simp only [between,cellNormalization_append,h,he,mul_assoc]
 
 theorem evaluate (n : Bool) (hc : ∀ x ≤ 3*m+1, agree m p n x) (i : V) :
     (N (between m p) i).val = middle m n i.val := by
@@ -104,8 +104,7 @@ theorem align9 (hc : ∀ x ≤ 3*m+1, agree m p true x) :
   intro i
   rw [Equiv.Perm.mul_apply,Equiv.Perm.mul_apply]
   simp only [Equiv.Perm.inv_def]
-  apply (G^(m-1)).eq_symm_apply.mp
-  apply (N (between m p)).symm_apply_eq.mpr
+  rw [← Equiv.eq_symm_apply,Equiv.symm_apply_eq]
   apply (G^(2*m)).injective
   apply Fin.ext
   rw [he,Equiv.apply_symm_apply]
