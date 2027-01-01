@@ -9,10 +9,10 @@ This is a proposed improvement to [Note VI](CROSS.md). It is outside submission 
 Write $s=n-1$ and let $B_{65}$ be [Bruno Bucciotti's three-branch bound](https://superpermutations.com/b/65). The proposed consequence for every $n\ge15$ is
 
 $$
-S(n)\ge B_{65}(n)+\left\lceil 3005\,s!/s^{13}\right\rceil.
+S(n)\ge B_{65}(n)+\left\lceil 3756\,s!/s^{13}\right\rceil.
 $$
 
-Only the case $n=29$ is needed to raise the integer coefficient from 3004 to 3005. The stronger formula below applies on $n=3m+2$ for $m\ge5$. The main combinatorial result is an exact finite optimum for a relaxation of the constraints on this branch. Attainment in the relaxation does not give a superpermutation.
+The largest integer coefficient in the comparison of these two explicit formulas is 3756, up from 3004 in Note VI. The stronger formula below applies on $n=3m+2$ for $m\ge5$. The main combinatorial result is an exact finite optimum for a relaxation of the constraints on this branch. Attainment in the relaxation does not give a superpermutation.
 
 ## Two shorter exclusions
 
@@ -141,7 +141,21 @@ $$
 | 20 | 19 | 2560989430180474688 | 2560989430180535813 | 61125 |
 | 29 | 187 | 9157569217692330005465038007846 | 9157569217692330040707275487611 | 35242237479765 |
 
-At 29 the fraction before the ceiling is exactly $157326867678310144212525436107651508/14408701$. The gain over $B_{65}$ is 176148027358612, exceeding $3005\cdot28!/28^{13}$. For all other $n\ge15$, use [Cross.away](CrossGeneral.lean). This proves the proposed coefficient on paper subject to the inherited transfer. No optimality is asserted for 3005.
+At 29 the fraction before the ceiling is exactly $157326867678310144212525436107651508/14408701$. The gain over $B_{65}$ is 176148027358612.
+
+## Sharp comparison for this formula
+
+Let $C_7(n)$ be the maximum of Note VI and the new branch where defined. Put $\sigma(s)=s!/s^{13}$. The candidate sharp coefficient for $C_7$ is
+
+$$
+\kappa_7=176148027358612\cdot28^{13}/28!=3756.568989862\ldots.
+$$
+
+At 29, evaluation gives equality. At every other size the normalized difference is at least 3757, as follows.
+
+For $m\ge7$, use the rounding comparison [Lift.exact_gain](LiftCompare.lean) as in Note VI. With $s=3m+1$, $v=2\mu$, $J(s,v)=(s^2-2s-2)v-2s$ and $U=(m+3)(R-1)^2 J(s,v)^2$, the gain is at least $4s!/U-2$. For $m\ne9$ we have $7515U\le8s^{13}$. Check 7 and 8 directly. For $m\ge10$, substitute $36R\le(7m+3)(11m+3)$ and $m=10+x$. Every coefficient of the cleared difference is positive. As $\sigma(s)\ge4$, this leaves at least $3757\sigma(s)$ after rounding. Sizes 17 and 20 follow from the table.
+
+In the peak branch the existing estimate $6s!/(r s^8)$ suffices. For $m=4,\ldots,7$ check $3757r\le6s^5$ directly. For $m\ge8$ use $r\le s^3$ and $3757\le6s^2$ except for $m=31+28t$, where substituting the product of the four affine factors gives a polynomial with positive coefficients. The flank branch has normalized gain at least $s^3$ for $s\ge18$, and size 16 gains 148. This proves the minimum is attained only at 29. It does not give an upper bound on the true minimum word length.
 
 ## Reproduction and status
 
@@ -149,10 +163,12 @@ Run `node gap-check.mjs` with a modern Node installation. [The standalone check]
 
 In the JavaScript run, the automaton and the coefficient formulas agreed on 3,424 maximum lengths and multiplicities across 59 parameter pairs, then on 4,305 additional multiplicities below the maximum. The maximum tests include the parameters for 17, 20 and 29. The additional tests use $5\le m\le9$, $6\le d\le12$ and costs through $3(m+3)$. Exact integer arithmetic also reproduced the three proposed word bounds. These checks concern the stated formulas, without enumerating actual superpermutations.
 
-The draft is a separate Lake target. In the pinned checkout use `lake build GapFamily` and inspect the axiom reports at the ends of the files. This target has not been compiled here. Elaboration and kernel acceptance remain open. The candidate proof is split across three modules.
+The draft is a separate Lake target. In the pinned checkout use `lake build GapFamily` and inspect the axiom reports at the ends of the files. This target has not been compiled here. Elaboration and kernel acceptance remain open. The candidate proof is split across the following modules.
 
 - [GapDraft.lean](GapDraft.lean) gives the two collision exclusions, price algebra, evaluation at 29 and reduction to that case.
 - [GapLedger.lean](GapLedger.lean) gives a suffix induction directly from the seven factor exclusions.
 - [GapBound.lean](GapBound.lean) connects interior chunks to the induction, adapts the price and packing arguments in Note VI and supplies the case at 29 in `Cross.Gap.integer_word`.
+- [GapEnvelope.lean](GapEnvelope.lean), [GapCompare.lean](GapCompare.lean) and [GapPeak.lean](GapPeak.lean) give the comparison estimates.
+- [GapGeneral.lean](GapGeneral.lean) assembles the exact coefficient and the integer theorem `Cross.Gap.integer_word3756`.
 
 The equality construction, enumeration and stability results are on paper only. The family does not change the default build or the submitted Note VI.
