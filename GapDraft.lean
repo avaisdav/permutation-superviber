@@ -83,6 +83,28 @@ noncomputable def lower (m : ℕ) : ℕ :=
     (price m (returnOne m)) (slope m (returnOne m))
 
 open SuperpermutationLowerBound.ChainReturns in
+theorem at17 : lower 5 = 377929702570987 := by
+  have hR : returnOne 5 = 30 := by decide
+  unfold lower
+  rw [hR]
+  norm_num [bound,lam,intercept,price,slope,rate,width,onePeriod,oneMean,Nat.factorial]
+  have h : ⌈(326043321956314284/247099:ℚ)⌉₊ =
+      1319484586973 :=
+    (Nat.ceil_eq_iff (by decide)).2 (by norm_num)
+  rw [h]
+
+open SuperpermutationLowerBound.ChainReturns in
+theorem at20 : lower 6 = 2560989430180535813 := by
+  have hR : returnOne 6 = 19 := by decide
+  unfold lower
+  rw [hR]
+  norm_num [bound,lam,intercept,price,slope,rate,width,onePeriod,oneMean,Nat.factorial]
+  have h : ⌈(27243515042461605362738/4228835:ℚ)⌉₊ =
+      6442321595063796 :=
+    (Nat.ceil_eq_iff (by decide)).2 (by norm_num)
+  rw [h]
+
+open SuperpermutationLowerBound.ChainReturns in
 theorem at29 : lower 9 = 9157569217692330040707275487611 := by
   have hR : returnOne 9 = 187 := by decide
   unfold lower
