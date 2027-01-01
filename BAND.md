@@ -10,10 +10,10 @@ Write $s=n-1$, $\sigma(s)=s!/s^{13}$, and $B_{65}$ for [Bucciotti's three-branch
 
 $$
 \boxed{S(n)\ \ge\ B_{65}(n)+\left\lceil
-\frac{25509168}{5929}\,\sigma(s)\right\rceil.}
+\frac{25509168}{5929}\left(1+\frac{215}{77s}\right)\sigma(s)\right\rceil.}
 $$
 
-The coefficient is $4302.44020914\ldots$. The improved branch applies at $n\equiv29,35\pmod{36}$, starting at 29 and 35. At these sizes the argument excludes an entire family of factors with **only one** shortened second chain. Note VII needed four such gaps close together. The coefficient is the infimum for the explicit comparison below and is never attained. This sharpness assertion concerns the formula, with no claim about the optimal length of an actual word.
+The coefficient is $4302.44020914\ldots+12013.30707747\ldots/s$. The improved branch applies at $n\equiv29,35\pmod{36}$, starting at 29 and 35. At these sizes the argument excludes an entire family of factors with **only one** shortened second chain. Note VII needed four such gaps close together. The constant term is the infimum for the explicit comparison below and is never attained. With this constant fixed, the coefficient of $1/s$ is also optimal for that comparison. This sharpness assertion concerns the formula, with no claim about the optimal length of an actual word.
 
 | $n$ | Note VII | Proposed branch | Additional gain |
 |---:|---:|---:|---:|
@@ -141,9 +141,9 @@ n+(n+1)s!-3+\left\lceil
 \right\rceil.
 $$
 
-Write $K_*=16\cdot3^{13}/77^2$. Here is a certificate for the comparison with bound 65.
+Write $K_*=16\cdot3^{13}/77^2$ and $H_*=215K_*/77$. Here is a certificate for the comparison with bound 65.
 
-For $m\ge7$, put $v=2\mu$, $J(s,v)=(s^2-2s-2)v-2s$. Use width $w=m$ in the two new classes and $w=m+3$ elsewhere. Put $U=w(R-1)^2J(s,v)^2$. The old slope is $t_0=v-1/d$ and the new one $t_1=v-1/(d-1/w)$. Their difference is $1/(wd(d-1/w))$. The [exact rounding lemma](LiftCompare.lean) bounds the new gain below by $4s!/U-2$. It suffices to show $4s^{13}/U\ge K_*+1/s$ since $s!\ge4s^{14}$ for $s\ge22$.
+For $m\ge7$, put $v=2\mu$, $J(s,v)=(s^2-2s-2)v-2s$. Use width $w=m$ in the two new classes and $w=m+3$ elsewhere. Put $U=w(R-1)^2J(s,v)^2$. The old slope is $t_0=v-1/d$ and the new one $t_1=v-1/(d-1/w)$. Their difference is $1/(wd(d-1/w))$. The [exact rounding lemma](LiftCompare.lean) bounds the new gain below by $4s!/U-2$. It suffices to show $4s^{13}/U\ge K_*+H_*/s+1/s^2$ since $s!\ge4s^{15}$ for $s\ge22$. The factorial estimate holds at 22 and follows by induction since $(1+1/s)^{15}\le(11/10)^{15}<5$.
 
 Use $R\le A/B$ from the following table.
 
@@ -155,15 +155,41 @@ Use $R\le A/B$ from the following table.
 The first row is [Lift.radius_envelope](LiftEnvelope.lean). In the second row, for $m\equiv3,5\bmod12$ the two lcm arguments in the return formula are both even, hence the lcm is at most half their product. In the other cases substitute the linear return or use the product directly. In either row all coefficients after substituting $m=x+7$ in
 
 $$
-4\cdot5929\, B^2s^{14}-(25509168s+5929)w(A-B)^2J(s,v)^2
+4\cdot5929\cdot77\, B^2s^{15}-(25509168(77s+215)s+5929\cdot77)w(A-B)^2J(s,v)^2
 $$
 
-are nonnegative and the constant coefficient is positive. The function nu in [band-check.mjs](band-check.mjs) expands both polynomials by integer convolution. This proves the required inequality with room for rounding. The two small strip cases are covered by the exact values at 17 and 20.
+are nonnegative and the constant coefficient is positive. The function second in [band-check.mjs](band-check.mjs) expands both polynomials by integer convolution. This proves the required inequality with room for rounding. The two small strip cases are covered by the exact values at 17 and 20.
 
-For $n=3m+3$, the peak calculation of [GapPeak](GapPeak.lean) works with 4303 after extending the finite check through $m=8$. On the exceptional progression $m=31+28t$, expand $6(95+84t)^5-4303(8+7t)(9+8t)(17+15t)(26+23t)$, which has only positive coefficients. Elsewhere use $4303\le6s^2$ for $m\ge9$. In the remaining residue class the normalized gain for $s\ge18$ is at least $s^3$, and $n=16$ is covered by its direct improvement of 148.
+For $n=3m+3$, use $K_*+H_*/s<5161$ for $s\ge14$. The peak calculation of [GapPeak](GapPeak.lean) works with 5161 after extending the finite check through $m=9$. The orders for $m=4,\ldots,9$ are $20,24,18,68,35,104$. On the exceptional progression $m=31+28t$, expand $6(95+84t)^5-5161(8+7t)(9+8t)(17+15t)(26+23t)$, which has only positive coefficients. Elsewhere use $5161\le6s^2$ for $m\ge10$. In the remaining residue class the normalized gain for $s\ge18$ is at least $s^3$, and $n=16$ is covered by its direct improvement of 148.
 
-**Sharpness of the comparison.** Along $m=12t+9$ the return is exactly $(7m+3)(11m+3)/36$. Apply the other half of the rounding lemma with $U$ replaced by $w(R-2)^2J(s,v-1)^2$ and $+2$ in place of $-2$. Both normalized endpoints tend to $K_*$ since $w/m\to1$, $R/m^2\to77/36$, $J/m^4\to18$ and $s/m\to3$. The same upper estimate holds for the retained formulas with widths $m+3$ and $m+6$, and the earlier quadratic width yields normalized gain tending to zero. The baseline is itself retained. Thus the normalized gain of $C_8$ has infimum $K_*$ with no finite minimizer. A fixed positive coefficient with exponent 12 is impossible for this explicit comparison, since dividing by another factor of $s$ sends the normalized gain on this progression to zero.
+**Sharpness of the comparison.** Along $m=12t+9$ the return is exactly $(7m+3)(11m+3)/36$. Apply the other half of the rounding lemma with $U$ replaced by $w(R-2)^2J(s,v-1)^2$ and $+2$ in place of $-2$. Both normalized endpoints tend to $K_*$ since $w/m\to1$, $R/m^2\to77/36$, $J/m^4\to18$ and $s/m\to3$. More precisely, for $w=m+j$ with $j$ fixed, we have on this progression
+
+$
+R=(77m^2+54m+9)/36,\qquad J(s,v)=18m^4+18m^3+O(m^2).
+$
+
+Replacing $R-1$ by $R-2$ and $v$ by $v-1$ affects the relative expansion only at order $m^{-2}$. The additive rounding error divided by $\sigma(s)$ is $o(s^{-2})$. The two normalized endpoints therefore have the common expansion
+
+$
+K_*\left(1+\frac{13/3-108/77-2-j}{m}+O(m^{-2})\right)
+=K_*+\frac{H_*-3jK_*}{s}+O(s^{-2}).
+$
+
+The new branch has $j=0$. The retained formulas have $j=3,6$ or an earlier quadratic width giving normalized gain tending to zero. The baseline is itself retained. Taking the maximum preserves the expansion for $j=0$. Thus the normalized gain of $C_8$ has infimum $K_*$ with no finite minimizer. With $K_*$ fixed, multiplying the excess by $s$ gives infimum $H_*$ by the same argument. A fixed positive coefficient with exponent 12 is impossible for this explicit comparison, since dividing by another factor of $s$ sends the normalized gain on this progression to zero.
 
 ## Reproduction
 
 Run `node band-check.mjs` with no dependencies. The check independently constructs the two slot vectors, checks the forward map and its exceptional set, and compares rounded prices using exact integers. The run on this branch matched all 83 applicable witnesses and all 498 strip comparisons for $5\le m\le502$. The program checks the polynomials exactly. Finite slot checks alone do not establish the infinite statement.
+
+The second check, `node gap-check.mjs`, counts literal strings at fixed cost with a prefix automaton. Its Note VIII section uses only the four bans and a weight-two gap, comparing lengths and counts for 6,550 cases. These include the actual parameter triples for 29 and 35. All agreed with the composition formula.
+
+### Formalization status
+
+The optional command `lake build BandFamily` targets the Lean draft using the repository's pinned dependencies. It has not been run here. The following modules are provided for review.
+
+- [BandTransport](BandTransport.lean) and [BandSeeds](BandSeeds.lean) reduce the permutation identity to four coordinates and the earlier anchor walks.
+- [BandCollision](BandCollision.lean) transports those identities to the slots.
+- [BandLedger](BandLedger.lean) derives the length inequality via an induction on suffixes. [BandBound](BandBound.lean) applies the result to words.
+- [BandCompare](BandCompare.lean), [BandPeak](BandPeak.lean) and [BandGeneral](BandGeneral.lean) give the two-term comparison. The intended final declarations are `Cross.Band.word` and `Cross.Band.rounded`.
+
+The explicit count of maximizers and the asymptotic sharpness argument are paper results only. The previous submission and the default Lake targets are unchanged.
