@@ -43,3 +43,7 @@ roots = ["LiftDef","LiftMap","LiftStride","LiftTrace","LiftTable","LiftOrder","L
 [[lean_lib]]
 name = "CrossFamily"
 roots = ["CrossPower","CrossSlots","CrossHit","CrossFrame","CrossA","CrossBase","CrossCoord","CrossB","CrossPrice","CrossBound","CrossEnvelope","CrossCompare","CrossExamples","CrossPeak","CrossGeneral","CrossDouble"]
+
+[[lean_lib]]
+name = "GapFamily"
+roots = ["GapDraft","GapLedger","GapBound"]
