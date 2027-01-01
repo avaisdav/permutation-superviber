@@ -47,3 +47,7 @@ roots = ["CrossPower","CrossSlots","CrossHit","CrossFrame","CrossA","CrossBase",
 [[lean_lib]]
 name = "GapFamily"
 roots = ["GapDraft","GapLedger","GapBound","GapEnvelope","GapCompare","GapPeak","GapGeneral"]
+
+[[lean_lib]]
+name = "BandFamily"
+roots = ["BandLedger","BandTransport","BandSeeds","BandCollision","BandBound","BandCompare","BandPeak","BandGeneral"]
