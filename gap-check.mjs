@@ -1,6 +1,6 @@
 // Run with node gap-check.mjs. No packages, files or network required.
 // Longest paths and multiplicities on the automaton for literal factors.
-function solve(m, d, limit) {
+function solve(m, d, limit, band = 0) {
   const E = r => 'E'.repeat(r)
   const bans = [E(d+1), E(d)+'BE', 'EA'+E(d)+'A', 'B'+E(d)+'A',
     'A'+E(d-1)+'BE', ('A'+E(d-1)).repeat(m)+'A', ('B'+E(d-1)).repeat(3)+'BE']
@@ -36,28 +36,36 @@ function solve(m, d, limit) {
     if (!banned.has(u) && --indeg[u] === 0) topo.push(u)
   }
   if (topo.length + banned.size !== trie.length) throw Error('cycle')
-  const fresh = () => ({len: trie.map(() => -1), count: trie.map(() => 0n)})
+  // A prefix more than band behind another at the same cost and
+  // automaton state can never finish within band of the optimum.
+  function add(row,n,k) {
+    if (n > row.best) {
+      row.count = Array.from({length:band+1},(_,i) => row.count[i-n+row.best] ?? 0n)
+      row.best = n
+    }
+    if (n >= row.best-band) row.count[row.best-n] += k
+  }
+  const empty = () => ({best:-1,count:Array(band+1).fill(0n)})
+  const fresh = () => trie.map(empty)
   const rows = [fresh(),fresh(),fresh()]
-  rows[0].len[0] = 0
-  rows[0].count[0] = 1n
+  add(rows[0][0],0,1n)
   const ans = []
   for (let L = 0; L <= limit; ++L) {
-    const row = rows[0]
-    let best = -1, ways = 0n
+    const total = empty()
     for (const v of topo) {
-      const n = row.len[v], k = row.count[v]
-      if (n < 0) continue
-      if (n > best) { best = n; ways = k }
-      else if (n === best) ways += k
-      for (const c of alphabet) {
-        const u = trie[v][c]
-        if (banned.has(u)) continue
-        const dest = rows[c === 'E' ? 0 : c === 'C' ? 2 : 1]
-        if (n+1 > dest.len[u]) { dest.len[u] = n+1; dest.count[u] = k }
-        else if (n+1 === dest.len[u]) dest.count[u] += k
-      }
+      const src = rows[0][v]
+      if (src.best < 0) continue
+      src.count.forEach((k,h) => {
+        if (!k) return
+        const n = src.best-h
+        add(total,n,k)
+        for (const c of alphabet) {
+          const u = trie[v][c]
+          if (!banned.has(u)) add(rows[c === 'E' ? 0 : c === 'C' ? 2 : 1][u],n+1,k)
+        }
+      })
     }
-    ans.push([best+1, ways])
+    ans.push([total.best+1,...total.count])
     rows.shift()
     rows.push(fresh())
   }
@@ -110,3 +118,35 @@ for (const [m,R,target] of [[5,30,'377929702570987'],[6,19,'2560989430180535813'
   if (target !== bound) throw Error('bound mismatch')
   console.log(`n=${3*m+2}  fraction=${a}/${b}  ceiling=${c}  bound=${bound}`)
 }
+
+// Expand the series by its denominator recurrence, independent of the trie.
+function near(m,d,N) {
+  const Y = Math.floor((N+2)/(m+3))+d-4
+  const grid = () => Array.from({length:N+1},()=>Array(Y+1).fill(0n))
+  const a = grid(), result = grid()
+  for (let n = 1; n <= N; ++n) {
+    if (n <= m) a[n][0]++
+    for (let i = 0; i <= 3; ++i) for (let j = 0; j <= m; ++j) {
+      const k = i+j
+      if (k === 0 || k > n) continue
+      if (k === n) for (let y = 1; y <= d-1; ++y) a[n][y]++
+      for (let y = 1; y <= Y; ++y)
+        for (let r = 1; r <= Math.min(d-2,y); ++r) a[n][y] += a[n-k][y-r]
+    }
+    for (let y = 0; y <= Y; ++y)
+      for (let r = 0; r <= Math.min(d-1,y); ++r) result[n][y] += a[n][y-r]
+  }
+  return result
+}
+let nearCases = 0
+for (let m=5; m<=9; ++m) for (let d=6; d<=12; ++d) {
+  const N = 3*(m+3), actual = solve(m,d,N,d-4), series = near(m,d,N)
+  for (let L=1; L<=N; ++L) {
+    const q = Math.floor((L+2)/(m+3))
+    for (let h=1; h<=d-5+Number(L%(m+3)===m); ++h) {
+      if (actual[L][h+1] !== series[L][q+h]) throw Error(`near mismatch ${m} ${d} ${L} ${h}`)
+      ++nearCases
+    }
+  }
+}
+console.log(`Passed ${nearCases} positive-deficit multiplicity checks`)
