@@ -1,8 +1,9 @@
 // Run with node gap-check.mjs. No packages, files or network required.
 // Longest paths and multiplicities on the automaton for literal factors.
-function solve(m, d, limit, band = 0) {
+function solve(m, d, limit, band = 0, p = null) {
   const E = r => 'E'.repeat(r)
-  const bans = [E(d+1), E(d)+'BE', 'EA'+E(d)+'A', 'B'+E(d)+'A',
+  const bans = p !== null ? [E(d+1), 'EA'+E(d)+'A', ('A'+E(d-1)).repeat(m)+'A',
+    E(p)+'B'+E(p+1)] : [E(d+1), E(d)+'BE', 'EA'+E(d)+'A', 'B'+E(d)+'A',
     'A'+E(d-1)+'BE', ('A'+E(d-1)).repeat(m)+'A', ('B'+E(d-1)).repeat(3)+'BE']
   const alphabet = 'EABC' // C is a heavy gap of weight two
   const trie = [{}], fail = [0], banned = new Set()
@@ -150,3 +151,24 @@ for (let m=5; m<=9; ++m) for (let d=6; d<=12; ++d) {
   }
 }
 console.log(`Passed ${nearCases} positive-deficit multiplicity checks`)
+
+// Note VIII. Test only its four assumptions, independently of the other bans.
+function binomial(n,k) {
+  let v=1n
+  for(let j=1;j<=k;++j) v=v*BigInt(n-j+1)/BigInt(j)
+  return v
+}
+let soloChecks=0
+const singleB=[[9,186,61],[11,272,70]]
+for(let m=5; m<=11; ++m) for(let d=7; d<=13; ++d)
+  for(let p=1; p<=d-6; ++p) singleB.push([m,d,p])
+for (const [m,d,p] of singleB) {
+  solve(m,d,4*m,0,p).forEach(([length,ways],L)=>{
+    const k=Math.ceil(L/m)
+    const predicted=L ? d*(L+1)+3-k : d+1
+    const count=L ? binomial(k*m-L+k-1,k-1) : 1n
+    if(length!==predicted || count!==ways) throw Error(`single B mismatch ${m} ${d} ${p} ${L}`)
+    ++soloChecks
+  })
+}
+console.log(`Passed ${soloChecks} single-B length and multiplicity checks`)
