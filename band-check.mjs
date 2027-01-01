@@ -29,6 +29,15 @@ function pos(m){
   if(m%12===11) return ((t%2?3:1)*ret(m)+10*t+7)/4
   throw Error('invalid class')
 }
+function coordinateMaps(s,nine) {
+  const tab=(start,steps)=>Array.from({length:s+1},(_,i)=>
+    i<start.length ? start[i] : i-steps[i%3])
+  return [
+    tab([0,s-2,s-3,s-4,s,s-1,2,3,4,1],[6,5,4]),
+    tab([0,s-5,s-6,s-7,s-3,s-4,s-2,s-1,s,2,3,4,1],[9,8,7]),
+    tab(nine?[0,2,s,s-1,3,1,4]:[0,2,s,s-1,1,4,3],[3,2,1])
+  ]
+}
 function witness(m) {
   const {s,b,c,R,id,g,comp,prod,pow,E,B,v,slot}=permutations(m)
   const nine=m%12===9, p=pos(m),t=Math.floor(m/12)
@@ -41,6 +50,8 @@ function witness(m) {
   const left=slot(pow(g,x),r,j), mid=prod(pow(E,p),B,pow(E,p))
   check(same(left,slot(comp(mid,pow(g,y)),q,l)),'slot '+m)
   const F=inv(E),C=inv(B),D=inv(mid),S=pow(F,p),G=inv(g)
+  const [f,cmap,dmap]=coordinateMaps(s,nine)
+  check(same(f,F) && same(cmap,C) && same(dmap,D),'hand coordinate table')
   const bad=P=>id.filter(i=>F[P[i]]!==P[F[i]])
   const exc=nine?[4,5,10,12]:[5,6,8,12]
   check(same(bad(C),[8,9,11,13]) && same(bad(D),exc),'exception sets')
@@ -48,6 +59,13 @@ function witness(m) {
   const U=id.slice()
   if(nine){ U[4]=6; U[6]=5; U[5]=4 }
   check(same(D,comp(pow(g,m+1),U)),'closed map')
+  const h0=2*t+1
+  const walks=nine?[[1,4,4*h0+2],[4,5,4*h0+2],[5,1,3*h0+2],[2,3,4*h0+2],[3,2,3*h0+2]]:
+    [[1,5,4*h0+3],[5,1,3*h0+3],[2,4,4*h0+3],[4,3,4*h0+4],[3,2,3*h0+3]]
+  for (const [from,to,steps] of walks) check(pow(F,steps)[from]===to,'anchor walk')
+  const r0=Math.floor(t/2)
+  const polyP=nine ? 154*t*t+199*t+61 : t%2 ? 924*r0*r0+1799*r0+875 : 308*r0*r0+295*r0+70
+  check(p===polyP,'Lean exponent specialization')
   check(same(prod(S,C,S),D),'forward map')
   return [m,R,p,x,r,j,y,q,l]
 }
@@ -70,6 +88,28 @@ function value(m,kind){
   return (a+b-1n)/b+s-2n+(s+2n)*f
 }
 
+function peakOrder(m) {
+  const s=3*m+2,id=Array.from({length:s+1},(_,i)=>i)
+  const g=[0,s,s-2,s-1,2,1,...id.slice(3,s-2)],h=[0,1,s,...id.slice(2,s)]
+  const comp=(x,y)=>y.map(i=>x[i])
+  let p=id
+  for(const n of [2*m*m+3*m-1,2*m*(m+1)-2]){
+    for(let i=0;i<n;++i)p=comp(p,g)
+    p=comp(p,h)
+  }
+  const seen=new Set()
+  let order=1
+  for(const start of id){
+    if(seen.has(start))continue
+    let x=start,len=0
+    while(!seen.has(x)){seen.add(x);++len;x=p[x]}
+    check(x===start,'permutation')
+    order=lc(order,len)
+  }
+  return order
+}
+for(let m=4;m<=8;m++)check(4303*peakOrder(m)<=6*(3*m+2)**5,'small peak case')
+check(148n*15n**13n>4303n*fact(15n),'n=16')
 const through=502
 for (const hot of [false,true]) {
   const p=nu(7,hot)
