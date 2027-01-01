@@ -149,6 +149,8 @@ theorem sandwich (m : ℕ) (hm : 7 ≤ m) :
 
 
 def K : ℚ := 25509168 / 5929
+def Htwo : ℚ := K * 215 / 77
+def coefficient (s : ℕ) : ℚ := K + Htwo / (s:ℚ)
 
 open SuperpermutationLowerBound.Refinement.ChainReturns in
 theorem other_return (m : ℕ) (hm : 7 ≤ m) (ho : ¬active m) :
@@ -185,28 +187,28 @@ theorem other_return (m : ℕ) (hm : 7 ≤ m) (ho : ¬active m) :
 theorem hot_poly (x : ℚ) (hx : 0 ≤ x) :
     let m := x+7
     let s := 3*m+1
-    (K*s+1)*m*((7*m+3)*(11*m+3)-36)^2*(den0 s (2*m^2+2*m-2))^2 ≤
-      4*36^2*s^14 := by
+    (K*(s:ℚ)^2+Htwo*s+1)*m*((7*m+3)*(11*m+3)-36)^2*(den0 s (2*m^2+2*m-2))^2 ≤
+      4*36^2*s^15 := by
   intro m s
   apply sub_nonneg.mp
-  unfold K den0 s m
+  unfold Htwo K den0 s m
   ring_nf
   positivity
 
 theorem other_poly (x : ℚ) (hx : 0 ≤ x) :
     let m := x+7
     let s := 3*m+1
-    (K*s+1)*(m+3)*((2*m+1)*(7*m+2)-9)^2*(den0 s (2*m^2+2*m-2))^2 ≤
-      4*9^2*s^14 := by
+    (K*(s:ℚ)^2+Htwo*s+1)*(m+3)*((2*m+1)*(7*m+2)-9)^2*(den0 s (2*m^2+2*m-2))^2 ≤
+      4*9^2*s^15 := by
   intro m s
   apply sub_nonneg.mp
-  unfold K den0 s m
+  unfold Htwo K den0 s m
   ring_nf
   positivity
 
 theorem hot_estimate (m : ℕ) (hm : 7 ≤ m) :
     let s : ℚ := (3*m+1:ℕ)
-    (K*s+1)*roof m ≤ 4*s^14 := by
+    (K*(s:ℚ)^2+Htwo*s+1)*roof m ≤ 4*s^15 := by
   have hm' : (7:ℚ) ≤ m := by exact_mod_cast hm
   have h1 : 36 * (returnOne m:ℚ) ≤ (7*(m:ℚ)+3)*(11*(m:ℚ)+3) := by
     exact_mod_cast Lift.radius_envelope m (by omega)
@@ -220,14 +222,15 @@ theorem hot_estimate (m : ℕ) (hm : 7 ≤ m) :
   dsimp only
   unfold roof width
   rw [he,show ((3*m+1:ℕ):ℚ) = 3*(m:ℚ)+1 by push_cast; rfl]
+  have hh : 0 < Htwo := by norm_num [Htwo,K]
   have hk : 0 < K := by norm_num [K]
   have h4 := mul_le_mul_of_nonneg_right h2
-    (show 0 ≤ (K*(3*(m:ℚ)+1)+1)*(m:ℚ)*(den0 (3*(m:ℚ)+1) (2*(m:ℚ)^2+2*m-2))^2 by positivity)
+    (show 0 ≤ (K*(3*(m:ℚ)+1)^2+Htwo*(3*(m:ℚ)+1)+1)*(m:ℚ)*(den0 (3*(m:ℚ)+1) (2*(m:ℚ)^2+2*m-2))^2 by positivity)
   linarith only [h3,h4]
 
 theorem other_estimate (m : ℕ) (hm : 7 ≤ m) (ho : ¬active m) :
     let s : ℚ := (3*m+1:ℕ)
-    (K*s+1)*Gap.roof m ≤ 4*s^14 := by
+    (K*(s:ℚ)^2+Htwo*s+1)*Gap.roof m ≤ 4*s^15 := by
   have hm' : (7:ℚ) ≤ m := by exact_mod_cast hm
   have h1 : 9 * (returnOne m:ℚ) ≤ (2*(m:ℚ)+1)*(7*(m:ℚ)+2) := by
     exact_mod_cast other_return m hm ho
@@ -241,26 +244,40 @@ theorem other_estimate (m : ℕ) (hm : 7 ≤ m) (ho : ¬active m) :
   dsimp only
   unfold Gap.roof Gap.width
   rw [he,show ((3*m+1:ℕ):ℚ) = 3*(m:ℚ)+1 by push_cast; rfl]
+  have hh : 0 < Htwo := by norm_num [Htwo,K]
   have hk : 0 < K := by norm_num [K]
   have h4 := mul_le_mul_of_nonneg_right h2
-    (show 0 ≤ (K*(3*(m:ℚ)+1)+1)*((m:ℚ)+3)*(den0 (3*(m:ℚ)+1) (2*(m:ℚ)^2+2*m-2))^2 by positivity)
+    (show 0 ≤ (K*(3*(m:ℚ)+1)^2+Htwo*(3*(m:ℚ)+1)+1)*((m:ℚ)+3)*(den0 (3*(m:ℚ)+1) (2*(m:ℚ)^2+2*m-2))^2 by positivity)
   linarith only [h3,h4]
 
+theorem growth15 (s : ℕ) (hs : 22 ≤ s) : 4*s^15 ≤ s.factorial := by
+  induction s, hs using Nat.le_induction with
+  | base => decide
+  | succ s hs ih =>
+    have h := Nat.pow_le_pow_left (show 10*(s+1) ≤ 11*s by omega) 15
+    rw [mul_pow,mul_pow] at h
+    norm_num at h
+    have h5 : (s+1)^15 ≤ 5*s^15 := by omega
+    rw [Nat.factorial_succ]
+    calc
+      _ ≤ 5*(4*s^15) := by omega
+      _ ≤ (s+1)*s.factorial := Nat.mul_le_mul (by omega) ih
+
 theorem comparison (s : ℕ) (hs : 22 ≤ s) (u : ℚ) (hu : 0 < u)
-    (hc : (K*s+1)*u ≤ 4*(s:ℚ)^14) :
-    K*Cross.scale s < 4*(s.factorial:ℚ)/u - 2 := by
+    (hc : (K*(s:ℚ)^2+Htwo*s+1)*u ≤ 4*(s:ℚ)^15) :
+    coefficient s*Cross.scale s < 4*(s.factorial:ℚ)/u - 2 := by
   have hs' : (0:ℚ) < s := by exact_mod_cast (show 0<s by omega)
   have hf : (0:ℚ) < s.factorial := by exact_mod_cast Nat.factorial_pos _
-  have hl : (K*s+1)*(s.factorial:ℚ)/(s:ℚ)^14 ≤ 4*(s.factorial:ℚ)/u := by
+  have hl : (K*(s:ℚ)^2+Htwo*s+1)*(s.factorial:ℚ)/(s:ℚ)^15 ≤ 4*(s.factorial:ℚ)/u := by
     apply (div_le_div_iff₀ (by positivity) hu).2
     have h := mul_le_mul_of_nonneg_right hc hf.le
     linarith only [h]
-  have hg : 4 ≤ (s.factorial:ℚ)/(s:ℚ)^14 := by
+  have hg : 4 ≤ (s.factorial:ℚ)/(s:ℚ)^15 := by
     apply (le_div_iff₀ (by positivity)).2
-    exact_mod_cast Lift.growth s hs
-  have he : (K*s+1)*(s.factorial:ℚ)/(s:ℚ)^14 =
-      K*Cross.scale s + (s.factorial:ℚ)/(s:ℚ)^14 := by
-    unfold Cross.scale
+    exact_mod_cast growth15 s hs
+  have he : (K*(s:ℚ)^2+Htwo*s+1)*(s.factorial:ℚ)/(s:ℚ)^15 =
+      coefficient s*Cross.scale s + (s.factorial:ℚ)/(s:ℚ)^15 := by
+    unfold coefficient Cross.scale
     field_simp
     <;> ring
   rw [he] at hl
