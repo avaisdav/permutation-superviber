@@ -46,4 +46,4 @@ roots = ["CrossPower","CrossSlots","CrossHit","CrossFrame","CrossA","CrossBase",
 
 [[lean_lib]]
 name = "GapFamily"
-roots = ["GapDraft","GapLedger","GapBound"]
+roots = ["GapDraft","GapLedger","GapBound","GapEnvelope","GapCompare","GapPeak","GapGeneral"]
