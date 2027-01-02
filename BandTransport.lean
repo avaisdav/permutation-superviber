@@ -8,17 +8,16 @@ open SuperpermutationLowerBound.Refinement
 open SuperpermutationLowerBound.Refinement.ChainReturns
 open SuperpermutationBounds.ChainReturns
 open Function
-set_option maxHeartbeats 5000000
+set_option maxHeartbeats 15000000
 set_option maxRecDepth 20000
 
 abbrev f := efficientOneValue
 def shift (m p : ℕ) := (f m)^[p]
 
 def shortB (m x : ℕ) : ℕ :=
-  let s := 3*m+1
-  if x=0 then 0 else if x=1 then s-5 else if x=2 then s-6 else if x=3 then s-7
-  else if x=4 then s-3 else if x=5 then s-4 else if x=6 then s-2
-  else if x=7 then s-1 else if x=8 then s else if x=9 then 2 else if x=10 then 3
+  if x=0 then 0 else if x=1 then (3*m+1)-5 else if x=2 then (3*m+1)-6 else if x=3 then (3*m+1)-7
+  else if x=4 then (3*m+1)-3 else if x=5 then (3*m+1)-4 else if x=6 then (3*m+1)-2
+  else if x=7 then (3*m+1)-1 else if x=8 then (3*m+1) else if x=9 then 2 else if x=10 then 3
   else if x=11 then 4 else if x=12 then 1
   else if x%3=0 then x-9 else if x%3=1 then x-8 else x-7
 
@@ -72,8 +71,7 @@ lemma move (hm : 9 ≤ m) (hx : x ≤ 3*m+1) (hy : y ≤ 3*m+1)
   exact step_inj hm (shift_le hm p hx) hy eqn
 
 lemma shortened_le (hm : 9 ≤ m) (hx : x ≤ 3*m+1) : shortB m x ≤ 3*m+1 := by
-  simp only [shortB]
-  split_ifs <;> omega
+  grind (splits := 75) [shortB]
 
 lemma middle_le (hm : 9 ≤ m) (n : Bool) (hx : x ≤ 3*m+1) : middle m n x ≤ 3*m+1 := by
   unfold middle
@@ -82,17 +80,13 @@ lemma middle_le (hm : 9 ≤ m) (n : Bool) (hx : x ≤ 3*m+1) : middle m n x ≤ 
 lemma short_commute (hm : 9 ≤ m) (hx : x ≤ 3*m+1)
     (ex : x≠8 ∧ x≠9 ∧ x≠11 ∧ x≠13) :
     f m (shortB m x) = shortB m (f m x) := by
-  by_cases hz : x ≤ 18
-  · interval_cases x <;> first | omega | (simp (disch := omega) [shortB,f,efficientOneValue] <;> omega)
-  · grind (splits := 150) [shortB,f,efficientOneValue]
+  unfold f
+  grind (splits := 280) [shortB,efficientOneValue]
 
 lemma middle_commute (hm : 9 ≤ m) (n : Bool) (hx : x ≤ 3*m+1)
     (ex : ¬ exceptional n x) : f m (middle m n x) = middle m n (f m x) := by
-  cases n <;> simp [exceptional] at ex
-  all_goals
-    by_cases hz : x ≤ 18
-    · interval_cases x <;> first | omega | (simp (disch := omega) [middle,f,efficientOneValue] <;> omega)
-    · grind (splits := 150) [middle,f,efficientOneValue]
+  unfold f
+  cases n <;> grind (splits := 260) [exceptional,middle,efficientOneValue]
 
 structure Seeds (m p : ℕ) (n : Bool) : Prop where
   exact_on : ∀ x, exceptional n x → agree m p n x
@@ -127,7 +121,7 @@ lemma forward {n : Bool} (hm : 9 ≤ m) (H : Seeds m p n)
     (hx : x ≤ 3*m+1) (ha : agree m p n x) : agree m p n (f m x) := by
   have hp := Strip.nine m (by omega)
   apply walk_back hm H (returnOne m-1) (Nat.le_of_lt_succ (efficientOneValue_lt (m:=m) (x:=x) (by omega) (by omega)))
-  rw [← iterate_succ_apply,Nat.sub_add_cancel (by omega : 1 ≤ returnOne m)]
+  rw [← iterate_succ_apply,Nat.succ_eq_add_one,Nat.sub_add_cancel (by omega : 1 ≤ returnOne m)]
   have he : shift m (returnOne m) x = x := by
     let i : Fin (3*m+1+1) := ⟨x,by omega⟩
     have hr : efficientOnePermutation m (by omega) ^ returnOne m = 1 :=
