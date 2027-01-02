@@ -1,0 +1,177 @@
+import GapLedger
+
+/-! Note IX. A weighted bound from the two consecutive forbidden central
+lengths k+1, k+2, plus the long-run rule at k+3. All counts are natural.
+The hypotheses are literal factor exclusions on a string of chunks. -/
+namespace Cross.Swing
+open MixedStrips
+open Cross.Gap (Stops TailOf dropHead noHead stripHead Ready peel)
+set_option maxHeartbeats 3000000
+
+variable {α : Type} {e a b x : α} {d k r : ℕ} {w : α → ℕ} {xs ys : List α}
+
+def short (a b x : α) := x = a ∨ x = b
+def bridge (e x y : α) (t k : ℕ) :=
+  e :: x :: (List.replicate t e ++ y :: List.replicate (k+4) e)
+
+structure Rules (e a b : α) (w : α → ℕ) (d k : ℕ) (xs : List α) : Prop where
+  gap : k + 9 ≤ d
+  scale : d + 12 ≤ 3*k
+  zero : w e = 0
+  pos : ∀ x ∈ xs, x ≠ e → 1 ≤ w x
+  unit : ∀ x ∈ xs, w x = 1 → short a b x
+  run : ¬ Packing.Factor (List.replicate (d+1) e) xs
+  right : ¬ Packing.Factor (List.replicate d e ++ [b,e]) xs
+  aa : ¬ Packing.Factor (e :: a :: (List.replicate d e ++ [a])) xs
+  ba : ¬ Packing.Factor (b :: (List.replicate d e ++ [a])) xs
+  large : ∀ y, short a b y →
+    ¬ Packing.Factor (List.replicate (k+3) e ++ y :: List.replicate (k+4) e) xs
+  pair : ∀ x y t, short a b x → short a b y → (t=k+1 ∨ t=k+2) →
+    ¬ Packing.Factor (bridge e x y t k) xs
+
+def limit (e a b : α) (k : ℕ) (ys : List α) :=
+  ∀ y, short a b y → Stops (y :: List.replicate (k+4) e) ys
+
+inductive Credit (e a b : α) (xs : List α) (d k : ℕ) (ys : List α) : ℕ → Prop
+  | start : Credit e a b xs d k ys (d-k+3)
+  | cold (he : TailOf (e :: ys) xs) : Credit e a b xs d k ys (d-k+1)
+  | warm (he : TailOf (e :: ys) xs) (hl : limit e a b k ys) :
+      Credit e a b xs d k ys 2
+  | full (ha : Stops [a] ys) (hb : Stops [b,e] ys) :
+      Credit e a b xs d k ys 0
+
+lemma lastE (ht : TailOf (List.replicate r e ++ ys) xs) (hr : 0 < r) :
+    TailOf (e :: ys) xs := by
+  apply dropHead (List.replicate (r-1) e)
+  change TailOf (List.replicate (r-1) e ++ (List.replicate 1 e ++ ys)) xs
+  rw [← List.append_assoc,← List.replicate_add,Nat.sub_add_cancel hr]
+  exact ht
+
+variable (H : Rules e a b w d k xs)
+include H
+
+lemma maxRun (ht : TailOf (List.replicate r e ++ ys) xs) : r ≤ d := by
+  by_contra! h
+  apply noHead H.run ht (List.replicate (r-(d+1)) e ++ ys)
+  rw [← List.append_assoc,← List.replicate_add,Nat.add_sub_of_le h]
+
+lemma long (ht : TailOf (List.replicate r e ++ ys) xs) (hr : k+3 ≤ r) :
+    limit e a b k ys := by
+  have ht' : TailOf (List.replicate (k+3) e ++ ys) xs := by
+    apply dropHead (List.replicate (r-(k+3)) e)
+    rw [← List.append_assoc,← List.replicate_add,Nat.sub_add_cancel hr]
+    exact ht
+  intro y hy
+  exact stripHead (List.replicate (k+3) e) (noHead (H.large y hy) ht')
+
+lemma cleanStep (hx : short a b x) (hr : 0 < r)
+    (he : TailOf (e :: x :: (List.replicate r e ++ ys)) xs) :
+    ∃ Q, Credit e a b xs d k ys Q ∧
+      2*(r+1) + Q ≤ (d+k+1) + (d-k+1) ∧
+      (r ≤ k+3 → 2*(r+1) + Q ≤ (d+k+1) + 2) := by
+  have ht : TailOf (List.replicate r e ++ ys) xs := dropHead [e,x] he
+  have hrd := maxRun H ht
+  have hg := H.gap
+  have here := lastE ht hr
+  by_cases h : r=d
+  · subst r
+    have ha : Stops [a] ys := by
+      rcases hx with rfl | rfl
+      · exact stripHead (e :: a :: List.replicate d e) (noHead H.aa he)
+      · exact stripHead (b :: List.replicate d e) (noHead H.ba (dropHead [e] he))
+    exact ⟨0,.full ha (stripHead (List.replicate d e) (noHead H.right ht)),by omega⟩
+  by_cases hsmall : r ≤ k
+  · exact ⟨_,.cold here,by omega⟩
+  have guard₁ : limit e a b k ys := by
+    by_cases hl : k+3 ≤ r
+    · exact long H ht hl
+    intro y hy
+    have hb := H.pair x y r hx hy (by omega)
+    exact stripHead (e :: x :: List.replicate r e) (noHead hb he)
+  exact ⟨2,.warm here guard₁,by omega⟩
+
+lemma advance {P : ℕ}
+    (ht : TailOf (x :: (List.replicate r e ++ ys)) xs)
+    (hx : x ≠ e) (hp : Credit e a b xs d k (x :: (List.replicate r e ++ ys)) P) :
+    ∃ Q, Credit e a b xs d k ys Q ∧
+      2*(r+1) + Q ≤ (d+k+1)*w x + P := by
+  have mem : x ∈ xs := by
+    obtain ⟨p,he⟩ := ht
+    rw [he]
+    simp
+  have hw := H.pos x mem hx
+  have ht₁ : TailOf (List.replicate r e ++ ys) xs := dropHead [x] ht
+  have hrd := maxRun H ht₁
+  have hg := H.gap
+  have hs := H.scale
+  by_cases bad : r=0 ∨ 2 ≤ w x
+  · refine ⟨_,.start,?_⟩
+    rcases bad with h | h
+    · have h₁ := Nat.mul_le_mul_left (d+k+1) hw
+      omega
+    · have h₂ := Nat.mul_le_mul_left (d+k+1) h
+      omega
+  have hr : 0 < r := by omega
+  have hu : w x = 1 := by omega
+  have hu' := H.unit x mem hu
+  rw [hu,Nat.mul_one]
+  cases hp with
+  | start =>
+    by_cases hl : k+3 ≤ r
+    · exact ⟨2,.warm (lastE ht₁ hr) (long H ht₁ hl),by omega⟩
+    · exact ⟨_,.cold (lastE ht₁ hr),by omega⟩
+  | cold he =>
+    obtain ⟨Q,hQ,h₁,_⟩ := cleanStep H hu' hr he
+    exact ⟨Q,hQ,h₁⟩
+  | warm he hl =>
+    have hshort : r ≤ k+3 := by
+      by_contra! h
+      apply hl x hu' (List.replicate (r-(k+4)) e ++ ys)
+      rw [List.cons_append,← List.append_assoc,← List.replicate_add,Nat.add_sub_of_le h]
+    obtain ⟨Q,hQ,_,h₂⟩ := cleanStep H hu' hr he
+    exact ⟨Q,hQ,h₂ hshort⟩
+  | full ha hb =>
+    rcases hu' with rfl | rfl
+    · exact (ha _ rfl).elim
+    · cases r with
+      | zero => omega
+      | succ i =>
+        exact (hb (List.replicate i e ++ ys) (by simp [List.replicate_succ])).elim
+
+lemma suffixBound (ys : List α) (P : ℕ) (ht : TailOf ys xs)
+    (hy : Ready e ys) (hp : Credit e a b xs d k ys P) :
+    2*ys.length ≤ (d+k+1)*(ys.map w).sum + P := by
+  cases ys with
+  | nil => simp
+  | cons x t =>
+    obtain ⟨r,z,hz,hready⟩ := peel e t
+    have hx := hy x t rfl
+    subst t
+    obtain ⟨Q,hQ,hs⟩ := advance H ht hx hp
+    have ht' : TailOf z xs := dropHead (x :: List.replicate r e) ht
+    have ih := suffixBound z Q ht' hready hQ
+    simp only [List.length_cons,List.length_append,List.length_replicate,List.map_cons,
+      List.map_append,List.map_replicate,List.sum_cons,List.sum_append,List.sum_replicate,
+      H.zero,smul_zero,zero_add]
+    rw [Nat.mul_add (d+k+1)]
+    omega
+termination_by ys.length
+decreasing_by simp <;> omega
+
+theorem cap : 2*(xs.length+1) ≤ (d+k+1)*(xs.map w).sum + 2*d + 4 := by
+  obtain ⟨r,z,hz,hready⟩ := peel e xs
+  have ht : TailOf (List.replicate r e ++ z) xs := ⟨[],hz⟩
+  have ht' := dropHead _ ht
+  have hrd := maxRun H ht
+  have hg := H.gap
+  rw [hz]
+  simp only [List.length_append,List.length_replicate,List.map_append,List.map_replicate,
+    List.sum_append,List.sum_replicate,H.zero,smul_zero,zero_add]
+  by_cases hl : k+3 ≤ r
+  · have h := suffixBound H z _ ht' hready (.warm (lastE ht (by omega)) (long H ht hl))
+    omega
+  · have h := suffixBound H z _ ht' hready .start
+    omega
+
+end Cross.Swing
+#print axioms Cross.Swing.cap
