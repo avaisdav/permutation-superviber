@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     env:
-      LEAN_NUM_THREADS: 3
+      LEAN_NUM_THREADS: 2
       LEAN_ABORT_ON_PANIC: 1
     steps:
       - uses: actions/checkout@v5
@@ -29,12 +29,18 @@ jobs:
           lean --version
           lake exe cache get
           df -h .
-      - name: Build optional research targets
+      - name: Check Note VII through integer_word3756
         shell: bash
         run: |
           set -euo pipefail
           ulimit -s 262144
-          if ! lake build GapFamily BandFamily; then
+          lake build GapFamily
+      - name: Check Note VIII through rounded
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -s 262144
+          if ! lake build BandFamily; then
             # Inspect downstream declarations even if one earlier module failed.
             # Diagnostics only. A failed build always leaves the job red.
             lake build CrossGeneral LiftEnvelope LiftPeak
