@@ -38,7 +38,7 @@ theorem commutes (hs : 22 ≤ s) (hm : s%9=4) (hx : x ≤ s) :
   grind (splits := 300) [P,F]
 
 theorem bounded (hs : 22 ≤ s) (hm : s%9=4) (hx : x ≤ s) : P s x ≤ s := by
-  grind [P]
+  grind (splits := 40) [P]
 
 theorem first (hs : 22 ≤ s) (hm : s%9=4) (hx : x ≤ s) :
     P s (g s (P s x)) = G s x := by
@@ -58,7 +58,9 @@ theorem identify (hs : 22 ≤ s) (hm : s%9=4) (u : Nat → Nat)
   | ind x ih =>
     by_cases h : x ≤ 5
     · exact ha x h
-    have hlt : F s x < x := by grind [F]
+    have hlt : F s x < x := by
+      clear ih hc ha hinj hb
+      grind (splits := 40) [F]
     apply hinj _ _ (hb x hx) (bounded hs hm hx)
     rw [← hc,← commutes hs hm hx]
     exact ih _ hlt (by omega)
