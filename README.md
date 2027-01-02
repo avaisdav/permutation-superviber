@@ -12,9 +12,9 @@ This branch holds the research drafts. For the independently checked result see 
 
 **Verified extension.** Note VII proves for every $n\ge15$, with $s=n-1$,
 
-$
+$$
 S(n)\ge B_{65}(n)+\left\lceil3756\,s!/s^{13}\right\rceil.
-$
+$$
 
 The exact real coefficient for the comparison is $3756.568989862\ldots$, attained only at 29. The [combined job](https://github.com/avaisdav/permutation-superviber/actions/runs/53229423098) built all seven Note VII modules, then failed in Note VIII. Check Note VII independently with `lake build GapFamily`.
 
