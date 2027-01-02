@@ -17,7 +17,7 @@ def untwist (s i : ℕ) := if i=s then 3 else if i=3 then 2 else if i=2 then s e
 theorem short_val (m i : ℕ) (hm : 9 ≤ m) (hi : i ≤ 3*m+1) :
     cellRhoValue (3*m+1) (cellGInverseValue (3*m+1)
       (cellRhoInverseValue (3*m+1) (f m i))) = shortB m i := by
-  grind (splits := 200) [cellRhoValue,cellGInverseValue,cellRhoInverseValue,f,efficientOneValue,shortB]
+  grind (splits := 200) [cellRhoValue,cellGInverseValue,cellRhoInverseValue,efficientOneValue,shortB]
 
 theorem coordinate9 (m i : ℕ) (hm : 9 ≤ m) (hi : i ≤ 3*m+1) :
     cellHalfOneValue (3*m+1) (cellHalfOneValue (3*m+1) (middle m true i)) =
@@ -69,10 +69,11 @@ theorem norm_solo : N (between m p) = F^p * ((K⁻¹*F) * F^p) := by
 theorem evaluate (n : Bool) (hc : ∀ x ≤ 3*m+1, agree m p n x) (i : V) :
     (N (between m p) i).val = middle m n i.val := by
   have hc' (j : V) : ((K⁻¹*F) j).val = shortB m j.val := by
-    rw [mul_inv_rev,mul_inv_rev,inv_inv,Equiv.Perm.mul_apply,
-      efficientOnePermutation,efficientOne_apply_val m (by omega) hn]
+    have hf : (F j).val = efficientOneValue m j.val :=
+      efficientOne_apply_val m (by omega) hn j
+    rw [mul_inv_rev,mul_inv_rev,inv_inv,Equiv.Perm.mul_apply]
     simp only [Equiv.Perm.mul_apply,Equiv.Perm.inv_def,cellRho_apply_val,
-      cellG_symm_apply_val,cellRho_symm_apply_val]
+      cellG_symm_apply_val,cellRho_symm_apply_val,hf]
     exact short_val m _ hm (by omega)
   rw [norm_solo m p hm hn,Equiv.Perm.mul_apply,Equiv.Perm.mul_apply,
     efficientOne_power_val m (by omega) hn,hc',efficientOne_power_val m (by omega) hn]
@@ -118,6 +119,7 @@ theorem align9 (hc : ∀ x ≤ 3*m+1, agree m p true x) :
   simp only [cellU_apply_val,rotate_zero]
   exact (slot9 (3*m+1) i.val (by omega) i.isLt).symm
 
+include hn in
 theorem avoid (hp : 1 ≤ p) (hc : ∃ n, ∀ x ≤ 3*m+1, agree m p n x)
     {hk : 7 ≤ 3*m+2} {path : OverlapPath (3*m+2)} {align : IsBlockAligned path}
     (seg : BlockAlignedLightSegment hk path align) :
