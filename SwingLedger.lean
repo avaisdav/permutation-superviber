@@ -17,17 +17,17 @@ def TailOf (ys xs : List α) : Prop := ∃ p, xs = p ++ ys
 section
 variable {e : α} {xs ys : List α}
 
-lemma dropHead (p : List α) (h : TailOf (p ++ ys) xs) : TailOf ys xs := by
+theorem dropHead (p : List α) (h : TailOf (p ++ ys) xs) : TailOf ys xs := by
   obtain ⟨q,hq⟩ := h
   exact ⟨q ++ p, by rw [List.append_assoc,hq]⟩
 
-lemma noHead {pat : List α} (h : ¬ Occurs pat xs) (ht : TailOf ys xs) :
+theorem noHead {pat : List α} (h : ¬ Occurs pat xs) (ht : TailOf ys xs) :
     Stops pat ys := by
   obtain ⟨p,hp⟩ := ht
   intro z hz
   exact h ⟨p,z,by simp only [hp,hz,List.append_assoc]⟩
 
-lemma stripHead (p : List α) {pat : List α}
+theorem stripHead (p : List α) {pat : List α}
     (h : Stops (p ++ pat) (p ++ ys)) : Stops pat ys := by
   intro z hz
   apply h z
@@ -36,7 +36,7 @@ lemma stripHead (p : List α) {pat : List α}
 
 def Ready (e : α) (ys : List α) : Prop := ∀ x t, ys = x :: t → x ≠ e
 
-lemma peel (e : α) (ys : List α) :
+theorem peel (e : α) (ys : List α) :
     ∃ r zs, ys = List.replicate r e ++ zs ∧ Ready e zs := by
   classical
   induction ys with
@@ -51,7 +51,7 @@ lemma peel (e : α) (ys : List α) :
       exact hx
 
 
-lemma runCost {w : α → Nat} (hz : w e = 0) (n : Nat) :
+theorem runCost {w : α → Nat} (hz : w e = 0) (n : Nat) :
     ((List.replicate n e).map w).sum = 0 := by
   induction n with
   | zero => simp
@@ -92,7 +92,7 @@ inductive Credit (e a b : α) (xs : List α) (d k : Nat) (ys : List α) : Nat �
   | full (ha : Stops [a] ys) (hb : Stops [b,e] ys) :
       Credit e a b xs d k ys 0
 
-lemma lastE (ht : TailOf (List.replicate r e ++ ys) xs) (hr : 0 < r) :
+theorem lastE (ht : TailOf (List.replicate r e ++ ys) xs) (hr : 0 < r) :
     TailOf (e :: ys) xs := by
   apply dropHead (List.replicate (r-1) e)
   change TailOf (List.replicate (r-1) e ++ (List.replicate 1 e ++ ys)) xs
@@ -102,12 +102,13 @@ lemma lastE (ht : TailOf (List.replicate r e ++ ys) xs) (hr : 0 < r) :
 variable (H : Rules e a b w d k xs)
 include H
 
-lemma maxRun (ht : TailOf (List.replicate r e ++ ys) xs) : r ≤ d := by
-  by_contra! h
+theorem maxRun (ht : TailOf (List.replicate r e ++ ys) xs) : r ≤ d := by
+  apply Nat.le_of_not_gt
+  intro h
   apply noHead H.run ht (List.replicate (r-(d+1)) e ++ ys)
   rw [← List.append_assoc,← List.replicate_add,Nat.add_sub_of_le h]
 
-lemma long (ht : TailOf (List.replicate r e ++ ys) xs) (hr : k+3 ≤ r) :
+theorem long (ht : TailOf (List.replicate r e ++ ys) xs) (hr : k+3 ≤ r) :
     limit e a b k ys := by
   have ht' : TailOf (List.replicate (k+3) e ++ ys) xs := by
     apply dropHead (List.replicate (r-(k+3)) e)
@@ -116,7 +117,7 @@ lemma long (ht : TailOf (List.replicate r e ++ ys) xs) (hr : k+3 ≤ r) :
   intro y hy
   exact stripHead (List.replicate (k+3) e) (noHead (H.large y hy) ht')
 
-lemma cleanStep (hx : short a b x) (hr : 0 < r)
+theorem cleanStep (hx : short a b x) (hr : 0 < r)
     (he : TailOf (e :: x :: (List.replicate r e ++ ys)) xs) :
     ∃ Q, Credit e a b xs d k ys Q ∧
       2*(r+1) + Q ≤ (d+k+1) + (d-k+1) ∧
@@ -142,7 +143,7 @@ lemma cleanStep (hx : short a b x) (hr : 0 < r)
     exact stripHead (e :: x :: List.replicate r e) (noHead hb he)
   exact ⟨2,.warm here guard₁,by omega⟩
 
-lemma advance {P : Nat}
+theorem advance {P : Nat}
     (ht : TailOf (x :: (List.replicate r e ++ ys)) xs)
     (hx : x ≠ e) (hp : Credit e a b xs d k (x :: (List.replicate r e ++ ys)) P) :
     ∃ Q, Credit e a b xs d k ys Q ∧
@@ -177,7 +178,8 @@ lemma advance {P : Nat}
     exact ⟨Q,hQ,h₁⟩
   | warm he hl =>
     have hshort : r ≤ k+3 := by
-      by_contra! h
+      apply Nat.le_of_not_gt
+      intro h
       apply hl x hu' (List.replicate (r-(k+4)) e ++ ys)
       rw [List.cons_append,← List.append_assoc,← List.replicate_add,Nat.add_sub_of_le h]
     obtain ⟨Q,hQ,_,h₂⟩ := cleanStep H hu' hr he
@@ -190,7 +192,7 @@ lemma advance {P : Nat}
       | succ i =>
         exact (hb (List.replicate i e ++ ys) (by simp [List.replicate_succ])).elim
 
-lemma suffixBound (ys : List α) (P : Nat) (ht : TailOf ys xs)
+theorem suffixBound (ys : List α) (P : Nat) (ht : TailOf ys xs)
     (hy : Ready e ys) (hp : Credit e a b xs d k ys P) :
     2*ys.length ≤ (d+k+1)*(ys.map w).sum + P := by
   cases ys with
