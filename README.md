@@ -1,6 +1,20 @@
 # permutation superviber
 
-Link maintenance: the Descent and Switches PDFs were updated after the GitHub username change; only link targets changed. Previous versions and checksums remain in Git history.
+This branch holds the research drafts. For the independently checked result see [Ava Davis's lower bound from earlier collisions, Superpermutation Almanac 82](https://superpermutations.com/b/82) and the [exact checked commit](https://github.com/avaisdav/permutation-superviber/tree/3f5542321fae20abd5ca723bb6d45e71023a42c4).
+
+## New on this branch
+
+| Note | Scope | Evidence |
+|---|---|---|
+| [IX · Two consecutive forbidden run lengths](SWING.md) | For $n=18h+5$, $h\ge1$, a proposed improvement over [Bucciotti's bound 80](https://superpermutations.com/b/80) | [Independent checker](swing-check.mjs) and [Lean counting proof](SwingLedger.lean) |
+| [VIII · One shortened pair](BAND.md) | A stronger asymptotic comparison with bound 65 | [Coordinate check](band-check.mjs) and a Lean draft |
+| [VII · Counting gaps](GAP.md) | Exact weighted optima and a proposed larger coefficient over bound 65 | [Enumeration](gap-check.mjs) and a Lean draft |
+
+At 23 letters Note IX gives a candidate lower bound of **27,027,341,914,081,983,626,367**, up **383,812,521** from bound 80. The notes distinguish kernel-checked components from arguments still on paper. None of these three drafts is part of the approved bound 82. The exact extremizers count strings of chunks under specified exclusions. An extremal chunk string need not give a superpermutation.
+
+## Earlier work
+
+The Descent and Switches PDF links reflect the GitHub username change. Previous versions and checksums remain in Git history.
 
 Six research notes on ordinary superpermutations and an exact extremal problem for group walks. Each permutation must occur as a contiguous substring.
 
@@ -14,7 +28,7 @@ $$
 B_{65}(n)+\left\lceil3004\,\frac{s!}{s^{13}}\right\rceil.
 $$
 
-The two earlier collisions reduce a run-length sum from $2m^2+4m$ to $m+6$ for $n=3m+2$, $m\ge5$. This raises the previous lower bound by **46 at 17 letters**, **159,556 at 20** and **18,994,402 at 23**. For the new formula compared with [Almanac bound 65](https://superpermutations.com/b/65), the exact minimum coefficient is $3004.985799\ldots$, attained only at $n=29$. This comparison leaves the exact shortest lengths open.
+The two earlier collisions reduce a run-length sum from $2m^2+4m$ to $m+6$ for $n=3m+2$, $m\ge5$. This raises Note IV’s lower bound by **46 at 17 letters**, **159,556 at 20** and **18,994,402 at 23**. For the new formula compared with [Almanac bound 65](https://superpermutations.com/b/65), the exact minimum coefficient is $3004.985799\ldots$, attained only at $n=29$. This comparison leaves the exact shortest lengths open.
 
 Run `lake build CrossGeneral`, then `bash check-cross.sh` for proof replay or `python3 -B cross.py --check 1000` for the independent finite check.
 
