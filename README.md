@@ -8,7 +8,15 @@ This branch holds the research drafts. For the independently checked result see 
 |---|---|---|
 | [IX · Two consecutive forbidden run lengths](SWING.md) | For $n=18h+5$, $h\ge1$, a proposed improvement over [Bucciotti's bound 80](https://superpermutations.com/b/80) | [Independent checker](swing-check.mjs) and [Lean counting proof](SwingLedger.lean) |
 | [VIII · One shortened pair](BAND.md) | A stronger asymptotic comparison with bound 65 | [Coordinate check](band-check.mjs) and a Lean draft |
-| [VII · Counting gaps](GAP.md) | Exact weighted optima and a proposed larger coefficient over bound 65 | [Enumeration](gap-check.mjs) and a Lean draft |
+| [VII · Counting gaps](GAP.md) | The checked coefficient 3756 over bound 65 and exact weighted optima on paper | [Word theorem](GapGeneral.lean), [build evidence](verification/gap-swing-lean.log) and [enumeration](gap-check.mjs) |
+
+**Verified extension.** Note VII proves for every $n\ge15$, with $s=n-1$,
+
+$
+S(n)\ge B_{65}(n)+\left\lceil3756\,s!/s^{13}\right\rceil.
+$
+
+The exact real coefficient for the comparison is $3756.568989862\ldots$, attained only at 29. The [combined job](https://github.com/avaisdav/permutation-superviber/actions/runs/53229423098) built all seven Note VII modules, then failed in Note VIII. Check Note VII independently with `lake build GapFamily`.
 
 At 23 letters Note IX gives a candidate lower bound of **27,027,341,914,081,983,626,367**, up **383,812,521** from bound 80. The notes distinguish kernel-checked components from arguments still on paper. None of these three drafts is part of the approved bound 82. The exact extremizers count strings of chunks under specified exclusions. An extremal chunk string need not give a superpermutation.
 
