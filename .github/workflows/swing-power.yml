@@ -5,6 +5,8 @@ on:
     paths:
       - '.github/workflows/swing-power.yml'
       - 'SwingPower.lean'
+      - 'SwingPairs.lean'
+      - 'SwingIdentity.lean'
 permissions:
   contents: read
 jobs:
@@ -33,7 +35,7 @@ jobs:
           set -euo pipefail
           ulimit -s 262144
           export LEAN_PATH=.
-          for src in SwingIdentity.lean SwingPower.lean; do
+          for src in SwingIdentity.lean SwingPower.lean SwingPairs.lean; do
             test -f "$src"
             lean -o "${src%.lean}.olean" "$src"
             if grep -nE '\b(sorry|admit|axiom|native_decide)\b' "$src"; then exit 1; fi
