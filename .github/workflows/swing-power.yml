@@ -1,0 +1,40 @@
+name: Verify the variable half power
+on:
+  push:
+    branches: ['research/gap-ledger-draft']
+    paths:
+      - '.github/workflows/swing-power.yml'
+      - 'SwingPower.lean'
+permissions:
+  contents: read
+jobs:
+  lean:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      LEAN_NUM_THREADS: 2
+      LEAN_ABORT_ON_PANIC: 1
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Get pinned toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+          export PATH="$HOME/.elan/bin:$PATH"
+          lean --version
+      - name: Check the standalone theorems
+        shell: bash
+        run: |
+          set -euo pipefail
+          ulimit -s 262144
+          export LEAN_PATH=.
+          for src in SwingIdentity.lean SwingPower.lean; do
+            test -f "$src"
+            lean -o "${src%.lean}.olean" "$src"
+            if grep -nE '\b(sorry|admit|axiom|native_decide)\b' "$src"; then exit 1; fi
+          done
