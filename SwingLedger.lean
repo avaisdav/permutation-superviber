@@ -92,11 +92,17 @@ inductive Credit (e a b : α) (xs : List α) (d k : Nat) (ys : List α) : Nat �
   | full (ha : Stops [a] ys) (hb : Stops [b,e] ys) :
       Credit e a b xs d k ys 0
 
+theorem repAdd (p q : Nat) (v : α) :
+    List.replicate (p+q) v = List.replicate p v ++ List.replicate q v := by
+  induction p with
+  | zero => simp
+  | succ p ih => simp only [Nat.succ_add,List.replicate_succ,ih,List.cons_append]
+
 theorem lastE (ht : TailOf (List.replicate r e ++ ys) xs) (hr : 0 < r) :
     TailOf (e :: ys) xs := by
   apply dropHead (List.replicate (r-1) e)
   change TailOf (List.replicate (r-1) e ++ (List.replicate 1 e ++ ys)) xs
-  rw [← List.append_assoc,← List.replicate_add,Nat.sub_add_cancel hr]
+  rw [← List.append_assoc,← repAdd,Nat.sub_add_cancel hr]
   exact ht
 
 variable (H : Rules e a b w d k xs)
@@ -106,13 +112,13 @@ theorem maxRun (ht : TailOf (List.replicate r e ++ ys) xs) : r ≤ d := by
   apply Nat.le_of_not_gt
   intro h
   apply noHead H.run ht (List.replicate (r-(d+1)) e ++ ys)
-  rw [← List.append_assoc,← List.replicate_add,Nat.add_sub_of_le h]
+  rw [← List.append_assoc,← repAdd,Nat.add_sub_of_le h]
 
 theorem long (ht : TailOf (List.replicate r e ++ ys) xs) (hr : k+3 ≤ r) :
     limit e a b k ys := by
   have ht' : TailOf (List.replicate (k+3) e ++ ys) xs := by
     apply dropHead (List.replicate (r-(k+3)) e)
-    rw [← List.append_assoc,← List.replicate_add,Nat.sub_add_cancel hr]
+    rw [← List.append_assoc,← repAdd,Nat.sub_add_cancel hr]
     exact ht
   intro y hy
   exact stripHead (List.replicate (k+3) e) (noHead (H.large y hy) ht')
@@ -129,9 +135,11 @@ theorem cleanStep (hx : short a b x) (hr : 0 < r)
   by_cases h : r=d
   · subst r
     have ha : Stops [a] ys := by
-      rcases hx with rfl | rfl
-      · exact stripHead (e :: a :: List.replicate d e) (noHead H.aa he)
-      · exact stripHead (b :: List.replicate d e) (noHead H.ba (dropHead [e] he))
+      rcases hx with hxa | hxb
+      · subst x
+        exact stripHead (e :: a :: List.replicate d e) (noHead H.aa he)
+      · subst x
+        exact stripHead (b :: List.replicate d e) (noHead H.ba (dropHead [e] he))
     exact ⟨0,.full ha (stripHead (List.replicate d e) (noHead H.right ht)),by omega⟩
   by_cases hsmall : r ≤ k
   · exact ⟨_,.cold here,by omega⟩
@@ -181,7 +189,7 @@ theorem advance {P : Nat}
       apply Nat.le_of_not_gt
       intro h
       apply hl x hu' (List.replicate (r-(k+4)) e ++ ys)
-      rw [List.cons_append,← List.append_assoc,← List.replicate_add,Nat.add_sub_of_le h]
+      rw [List.cons_append,← List.append_assoc,← repAdd,Nat.add_sub_of_le h]
     obtain ⟨Q,hQ,_,h₂⟩ := cleanStep H hu' hr he
     exact ⟨Q,hQ,h₂ hshort⟩
   | full ha hb =>
@@ -209,7 +217,9 @@ theorem suffixBound (ys : List α) (P : Nat) (ht : TailOf ys xs)
     rw [Nat.mul_add (d+k+1)]
     omega
 termination_by ys.length
-decreasing_by simp <;> omega
+decreasing_by
+  simp only [List.length_cons,List.length_append,List.length_replicate] at *
+  omega
 
 theorem cap : 2*(xs.length+1) ≤ (d+k+1)*(xs.map w).sum + 2*d + 4 := by
   obtain ⟨r,z,hz,hready⟩ := peel e xs
