@@ -13,10 +13,10 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     env:
-      LEAN_NUM_THREADS: 2
+      LEAN_NUM_THREADS: 3
       LEAN_ABORT_ON_PANIC: 1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
       - name: Get pinned toolchain and mathlib
@@ -34,7 +34,25 @@ jobs:
         run: |
           set -euo pipefail
           ulimit -s 262144
-          lake build GapFamily BandFamily
+          if ! lake build GapFamily BandFamily; then
+            # Inspect downstream declarations even if one earlier module failed.
+            # Diagnostics only. A failed build always leaves the job red.
+            lake build CrossGeneral LiftEnvelope LiftPeak
+            {
+              echo 'import CrossGeneral'
+              echo 'import LiftEnvelope'
+              echo 'import LiftPeak'
+              for file in GapDraft GapLedger GapBound GapEnvelope GapCompare GapPeak GapGeneral BandTransport BandLedger BandSeeds BandCollision BandBound BandCompare BandPeak BandGeneral; do
+                echo "section"
+                echo "-- $file"
+                grep -v '^import ' "$file.lean"
+                echo
+                echo 'end'
+              done
+            } > /tmp/Combined.lean
+            lake env lean /tmp/Combined.lean
+            exit 1
+          fi
           if grep -nE '\b(sorry|admit|axiom|native_decide)\b' Gap*.lean Band*.lean; then
             exit 1
           fi
