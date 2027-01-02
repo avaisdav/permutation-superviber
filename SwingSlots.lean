@@ -68,10 +68,36 @@ theorem tableAB (hs : 22 ≤ s) (hm : s%3=1) (hi : i ≤ s) :
 
 def relmix (s i : Nat) := if i=0 then 0 else if i=1 then s else if i=2 then s-3 else if i=3 then s-2 else if i=4 then 2 else if i=5 then 1 else if i=s then s-1 else i-3
 
+def twice (s i : Nat) := if i%3=0 then i else G s i
+
+def layer (s i : Nat) :=
+  if i=0 then 0 else if i=1 then 10 else if i=2 then 8
+  else if i=3 then 7 else if i=4 then 11
+  else if i=s then 9 else if i+1=s then 5 else if i+2=s then 6
+  else if i+3=s then 4 else if i+4=s then 3 else if i+5=s then 1
+  else if i+6=s then 2 else i+6+i%3
+
+def mid (s i : Nat) :=
+  if i=0 then 0 else if i=1 then 2 else if i=2 then s-2
+  else if i=3 then s else if i=4 then 1 else if i=s then s-1 else i+i%3-3
+
+theorem twice_eq (hs : 22 ≤ s) (hm : s%3=1) (hi : i ≤ s) :
+    gm s (gm s i) = twice s i := by
+  grind (splits := 100) [gm,twice,G]
+
+theorem layer_eq (hs : 22 ≤ s) (hm : s%3=1) (hi : i ≤ s) :
+    E s (twice s i) = layer s i := by
+  grind (splits := 180) [E,twice,G,layer]
+
+theorem mid_eq (hs : 22 ≤ s) (hm : s%3=1) (hi : i ≤ s) :
+    g s (g s (g s (swap (layer s i)))) = mid s i := by
+  grind (splits := 200) [g,swap,layer,mid]
+
 theorem map_mix (hs : 22 ≤ s) (hm : s%3=1) (hi : i ≤ s) :
     big s (g s (g s (g s (swap (E s (gm s (gm s (i)))))))) =
     relmix s i := by
-  grind (splits := 520) [G,g,big,gm,swap,E,relmix]
+  rw [twice_eq hs hm hi,layer_eq hs hm hi,mid_eq hs hm hi]
+  grind (splits := 90) [big,mid,relmix]
 
 def relaa (s i : Nat) := if i=0 then 0 else if i=1 then 3 else if i=2 then 1 else if i+1=s then 2 else if i=s then s else i+1
 
