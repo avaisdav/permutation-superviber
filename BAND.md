@@ -164,16 +164,16 @@ For $n=3m+3$, use $K_*+H_*/s<5161$ for $s\ge14$. The peak calculation of [GapPea
 
 **Sharpness of the comparison.** Along $m=12t+9$ the return is exactly $(7m+3)(11m+3)/36$. Apply the other half of the rounding lemma with $U$ replaced by $w(R-2)^2J(s,v-1)^2$ and $+2$ in place of $-2$. Both normalized endpoints tend to $K_*$ since $w/m\to1$, $R/m^2\to77/36$, $J/m^4\to18$ and $s/m\to3$. More precisely, for $w=m+j$ with $j$ fixed, we have on this progression
 
-$
+$$
 R=(77m^2+54m+9)/36,\qquad J(s,v)=18m^4+18m^3+O(m^2).
-$
+$$
 
 Replacing $R-1$ by $R-2$ and $v$ by $v-1$ affects the relative expansion only at order $m^{-2}$. The additive rounding error divided by $\sigma(s)$ is $o(s^{-2})$. The two normalized endpoints therefore have the common expansion
 
-$
+$$
 K_*\left(1+\frac{13/3-108/77-2-j}{m}+O(m^{-2})\right)
 =K_*+\frac{H_*-3jK_*}{s}+O(s^{-2}).
-$
+$$
 
 The new branch has $j=0$. The retained formulas have $j=3,6$ or an earlier quadratic width giving normalized gain tending to zero. The baseline is itself retained. Taking the maximum preserves the expansion for $j=0$. Thus the normalized gain of $C_8$ has infimum $K_*$ with no finite minimizer. With $K_*$ fixed, multiplying the excess by $s$ gives infimum $H_*$ by the same argument. A fixed positive coefficient with exponent 12 is impossible for this explicit comparison, since dividing by another factor of $s$ sends the normalized gain on this progression to zero.
 
@@ -185,7 +185,7 @@ The second check, `node gap-check.mjs`, counts literal strings at fixed cost wit
 
 ### Formalization status
 
-The optional command `lake build BandFamily` targets the Lean draft using the repository's pinned dependencies. It has not been run here. The following modules are provided for review.
+The optional command `lake build BandFamily` targets the Lean draft using the repository's pinned dependencies. The [initial build](https://github.com/avaisdav/permutation-superviber/actions/runs/53227771660) checked the peak comparison and stopped at an earlier dependency in Note VII. The following modules are provided for review.
 
 - [BandTransport](BandTransport.lean) and [BandSeeds](BandSeeds.lean) reduce the permutation identity to four coordinates and the earlier anchor walks.
 - [BandCollision](BandCollision.lean) transports those identities to the slots.
