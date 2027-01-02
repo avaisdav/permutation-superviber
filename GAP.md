@@ -2,7 +2,7 @@
 
 Research draft VII · 1 January 2027 · Ava Davis (@avaisdav)
 
-This is a proposed improvement to [Note VI](CROSS.md). It is outside submission L-0073. The word bound has a mathematical argument and an uncompiled Lean draft. The exact enumeration and stability claims have paper proofs and independent finite checks. OpenAI ChatGPT developed the argument and drafted this text and code at Ava's direction. No independent review or priority claim is implied.
+This is a proposed improvement to [Note VI](CROSS.md). It is outside submission L-0073. The word bound has a mathematical argument and a Lean draft with a partial build. The exact enumeration and stability claims have paper proofs and independent finite checks. OpenAI ChatGPT developed the argument and drafted this text and code at Ava's direction. No independent review or priority claim is implied.
 
 ## Result and scope
 
@@ -73,31 +73,31 @@ In particular, among affine bounds $\ell\le a(L+1)+b$ valid for the relaxation, 
 
 The following result concerns literal strings over the abstract alphabet. Take $A,B$ distinct and of cost one. Write $q=\lfloor(L+2)/M\rfloor$ for $L>0$ and define
 
-$
+$$
 F(x)=\sum_{j=1}^m x^j,\qquad
 G(x)=(1+x+x^2+x^3)(1+F(x))-1 .
-$
+$$
 
 **Counting theorem.** The number of distinct longest strings of cost $L$ obeying the seven exclusions is exactly
 
-$
+$$
 \boxed{[x^L]\,(1+F(x))G(x)^q.}
-$
+$$
 
 Thus at $L=m+kM$ the maximizer is unique. At $L=m+kM-1$ there are $1+2k$ maximizers. These follow from the leading and next coefficients of the two factors. In particular, for $m=5,d=29$ the counts for $L=5,6,\ldots,13$ are $1,20,20,18,14,10,6,3,1$.
 
 More generally, let $U(y)=y+\cdots+y^{d-1}$ and $V(y)=y+\cdots+y^{d-2}$. For every $0\le h\le d-5$ the number of strings exactly $h$ below the optimum in length is
 
-$
+$$
 \boxed{[x^L y^{q+h}]\;
 \frac{(F(x)+U(y)G(x))(1+U(y))}{1-V(y)G(x)}.}
-$
+$$
 
 **Proof of stability.** Put $\Phi(X)=M|X|-(Md-1)L$ and $K=Md+2M-3$. The affine inequality proved above says $\Phi(X)\le K$. At distance $h$ below the optimum the slack is
 
-$
+$$
 K-\Phi(X)=M(q+1)-L-3+Mh\le M-1+Mh.
-$
+$$
 
 The score is additive under concatenation and any substring still satisfies all seven exclusions. A heavy gap splits the word into two substrings and contributes at most $M-2(Md-1)$. The slack is then at least $(d-3)M+1$. Two adjacent gaps similarly force slack at least $(d-4)M+1$, by deleting both at once and bounding the two remaining parts by $K$ each. A gap at either endpoint forces slack at least $(d-1)M-1$ by deleting that gap. All three exceed the allowed slack for $h\le d-5$. Therefore every gap has cost one, and all $L+1$ runs of E have positive length. The same proof works at $h=d-4$ when $L=m+kM$.
 
@@ -163,7 +163,7 @@ Run `node gap-check.mjs` with a modern Node installation. [The standalone check]
 
 In the JavaScript run, the automaton and the coefficient formulas agreed on 3,424 maximum lengths and multiplicities across 59 parameter pairs, then on 4,305 additional multiplicities below the maximum. The maximum tests include the parameters for 17, 20 and 29. The additional tests use $5\le m\le9$, $6\le d\le12$ and costs through $3(m+3)$. Exact integer arithmetic also reproduced the three proposed word bounds. These checks concern the stated formulas, without enumerating actual superpermutations.
 
-The draft is a separate Lake target. In the pinned checkout use `lake build GapFamily` and inspect the axiom reports at the ends of the files. This target has not been compiled here. Elaboration and kernel acceptance remain open. The candidate proof is split across the following modules.
+The draft is a separate Lake target. In the pinned checkout use `lake build GapFamily` and inspect the axiom reports at the ends of the files. The [initial build](https://github.com/avaisdav/permutation-superviber/actions/runs/53227771660) checked the inherited word theorem and the peak comparison, then failed in the first new price calculation. The complete word proof remains under verification. The candidate proof is split across the following modules.
 
 - [GapDraft.lean](GapDraft.lean) gives the two collision exclusions, price algebra, evaluation at 29 and reduction to that case.
 - [GapLedger.lean](GapLedger.lean) gives a suffix induction directly from the seven factor exclusions.
