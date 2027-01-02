@@ -203,11 +203,12 @@ theorem advance {P : Nat}
 theorem suffixBound (ys : List α) (P : Nat) (ht : TailOf ys xs)
     (hy : Ready e ys) (hp : Credit e a b xs d k ys P) :
     2*ys.length ≤ (d+k+1)*(ys.map w).sum + P := by
-  cases ys with
+  cases hys : ys with
   | nil => simp
   | cons x t =>
     obtain ⟨r,z,hz,hready⟩ := peel e t
-    have hx := hy x t rfl
+    have hx := hy x t hys
+    rw [hys] at ht hp
     subst t
     obtain ⟨Q,hQ,hs⟩ := advance H ht hx hp
     have ht' : TailOf z xs := dropHead (x :: List.replicate r e) ht
@@ -218,7 +219,7 @@ theorem suffixBound (ys : List α) (P : Nat) (ht : TailOf ys xs)
     omega
 termination_by ys.length
 decreasing_by
-  simp only [List.length_cons,List.length_append,List.length_replicate] at *
+  rw [hys,List.length_cons,List.length_append,List.length_replicate]
   omega
 
 theorem cap : 2*(xs.length+1) ≤ (d+k+1)*(xs.map w).sum + 2*d + 4 := by
