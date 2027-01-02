@@ -1,0 +1,79 @@
+Lean verification excerpts for Notes VII and IX
+Read only the module build markers and printed axiom reports below.
+The excerpts omit dependency logs, lint and unrelated diagnostics.
+
+Note VII, public GitHub Actions run 53229423098
+https://github.com/avaisdav/permutation-superviber/actions/runs/53229423098
+Revision 86157a7f99a6055a8a34191f093e1dbcc2e08f25
+The combined job failed in Note VIII. All seven Gap modules built.
+These lines come from Lake before the combined diagnostic pass.
+
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+ℹ [3405/3443] Built GapPeak (9.3s)
+info: GapPeak.lean:51:0: 'Cross.Gap.factor' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossGeneral.lean:169:0: 'Cross.integer_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [3429/3443] Built GapDraft (2.3s)
+⚠ [3430/3443] Built GapLedger (2.6s)
+info: GapLedger.lean:308:0: 'Cross.Gap.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [3432/3443] Built GapBound (4.3s)
+info: GapBound.lean:255:0: 'Cross.Gap.word_lower' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: GapBound.lean:256:0: 'Cross.Gap.integer_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [3433/3443] Built GapEnvelope (2.9s)
+info: GapEnvelope.lean:52:0: 'Cross.Gap.tight_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [3434/3443] Built GapCompare (17s)
+info: GapCompare.lean:177:0: 'Cross.Gap.strip_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+ℹ [3435/3443] Built GapGeneral (3.7s)
+info: GapGeneral.lean:171:0: 'Cross.Gap.best' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: GapGeneral.lean:172:0: 'Cross.Gap.equality_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: GapGeneral.lean:173:0: 'Cross.Gap.word' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: GapGeneral.lean:174:0: 'Cross.Gap.integer_word3756' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: CrossGeneral.lean:169:0: 'Cross.integer_word' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Note IX, successful standalone run 53229676884
+https://github.com/avaisdav/permutation-superviber/actions/runs/53229676884
+Revision 3bc77e7c0af06061ba9682ee913cd4eafe9a2f42
+
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+'Cross.Swing.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.chunkBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.at23' does not depend on any axioms
+'Cross.Swing.sharp23' does not depend on any axioms
+'Cross.Swing.at41' does not depend on any axioms
+'Cross.Swing.Chart.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.identify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.inverseF' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.inverseHalf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.shortB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.tableAA' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.tableAB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.map_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.map_aa' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.map_ab' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.map_ba' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.map_bb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.slot_mix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.slot_aa' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.slot_ab' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.slot_bb' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+Note IX, successful standalone run 53230433419
+https://github.com/avaisdav/permutation-superviber/actions/runs/53230433419
+Revision b6b883d9807c2a32853779dedadacdd8a7685584
+
+Lean (version 4.35.0, x86_64-unknown-linux-gnu, commit eb6cafb7290e8bd5f2937522d8d804f58f02bafc, Release)
+'Cross.Swing.cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.chunkBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.at23' does not depend on any axioms
+'Cross.Swing.sharp23' does not depend on any axioms
+'Cross.Swing.at41' does not depend on any axioms
+'Cross.Swing.chainPrice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Margin.tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.second' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.identify' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.halfPower' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.oneGap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.twoGaps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.central' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Cross.Swing.Chart.displaced' depends on axioms: [propext, Classical.choice, Quot.sound]
