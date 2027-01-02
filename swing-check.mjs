@@ -78,7 +78,7 @@ function solve(k,d,limit,cut=false,band=0) {
 
 
 // Inverse chronological maps and a direct check on the original cell slots.
-// Note VIII. Run with node band-check.mjs. Standard JavaScript only.
+// The basic permutations use the conventions in band-check.mjs.
 // The slot calculation uses the inverse convention of verify.py.
 // Chronological products act on the left, with the rightmost map applied first.
 function gc(a,b){return b?gc(b,a%b):a}
@@ -192,7 +192,7 @@ for(const [k,d] of pairs)for(const cut of [false,true]){
 }
 console.log('Checked maximum length and multiplicity in', count, 'cases')
 check(margin(2,4445).every(x=>x>0n),'translated polynomial')
-check(40n**12n<fact(40n)&&11n**12n<4n*10n**12n,'growth')
+check(3n*40n**12n<fact(40n)&&11n**12n<4n*10n**12n,'growth')
 for(let t=1;t<=100;++t){
   checkWitnesses(t)
   const {n,s,old,now,generic,vi,gain,f}=sizes(t)
