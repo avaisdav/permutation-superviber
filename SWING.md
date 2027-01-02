@@ -266,16 +266,32 @@ Run `node swing-check.mjs` with no external packages. The program compares slot 
 The January 1 run used the same JavaScript in a V8 environment. It checked 1,000 slot pairs and 100 comparisons against every applicable branch of bound 80, for $1\le h\le100$. It also checked 14,074 maximum-length and multiplicity pairs across the two versions of the relaxation. The first two actual parameter pairs were included in the latter tests.
 
 
-### Lean status
+### Lean verification at the draft checkpoint
 
-The [standalone counting theorem](SwingLedger.lean) has passed Lean 4.35.0 with standard axioms. The tables for the half power, the two shortening identities and the uniqueness argument in [SwingIdentity.lean](SwingIdentity.lean) have also checked. [SwingSlots.lean](SwingSlots.lean) and [SwingArithmetic.lean](SwingArithmetic.lean) contain separate coordinate and numerical checks. A full integration with the word proof is still open. In particular, the standalone coordinate theorem assumes the six anchor values and the counting theorem takes literal exclusions as hypotheses. No statement here claims a kernel-checked improvement to the Almanac.
+Two public runs of Lean 4.35.0 checked the components below. The [slot run](https://github.com/avaisdav/permutation-superviber/actions/runs/53229676884) used commit [3bc77e7](https://github.com/avaisdav/permutation-superviber/tree/3bc77e7c0af06061ba9682ee913cd4eafe9a2f42). The [power, transfer and margin run](https://github.com/avaisdav/permutation-superviber/actions/runs/53230433419) used [b6b883d](https://github.com/avaisdav/permutation-superviber/tree/b6b883d9807c2a32853779dedadacdd8a7685584). The latter contains the unchanged slot file. These are standalone Std modules. No Mathlib cache is needed for them.
 
-To reproduce the standalone checks from this branch, run the following from the repository root with the pinned Lean version.
+| Component | Checked statement |
+|---|---|
+| [SwingIdentity](SwingIdentity.lean) and [SwingPower](SwingPower.lean) | The coordinate table, the five walks, and the identity $F^e=P$ for every positive $h$ |
+| [SwingPairs](SwingPairs.lean) | The single-gap map, the two-gap normalization at **every** displacement $0\le j<e$, and its two specializations |
+| [SwingSlots](SwingSlots.lean) | All five relative maps, the four corresponding slot-vector equalities, and the short-letter coordinate identities |
+| [SwingLedger](SwingLedger.lean) and [SwingArithmetic](SwingArithmetic.lean) | Equation (5) under the literal factor hypotheses, its specialization, and the exact formula evaluations at 23 and 41 |
+| [SwingTransfer](SwingTransfer.lean) | The price and slope inequality after clearing denominators, assuming the greedy counts, losses and exclusions |
+| [SwingMargin](SwingMargin.lean) | Positivity of the degree-14 polynomial for every integer $h\ge2$ |
+
+The reported dependencies of the general theorems are `propext`, `Classical.choice` and `Quot.sound`. The three numeral checks `at23`, `sharp23` and `at41` report no axioms. The numeral checks evaluate the formulas only.
+
+**What remains to formalize.** The standalone maps must be connected to the actual cell normalization and slot index of the imported path development. The table in Section 3 must be used to derive the literal exclusions for every interior path, and the resulting price must be passed to the existing word theorem. The final comparison of rounded fractions and the equality classification in Section 4 are paper arguments. There is no end-to-end Lean theorem for Note IX yet. A formula check at 23 cannot certify a lower bound on words by itself.
+
+For a precise link between conventions, `Chart.twoGaps` is the forward version of (4). It proves that the word sends $L_x F^j i$ to $F^j L_y i$ for every coordinate $i$. Inverting this equality gives the boxed inverse map. The letter flags `false` and `true` mean $A$ and $B$, respectively. They are separate from full and short cell flags.
+
+To reproduce the standalone checks, run the following from the repository root with the pinned Lean version. This keeps generated object files outside the checkout.
 
 ```sh
-export LEAN_PATH=.
-for name in SwingLedger SwingArithmetic SwingIdentity SwingSlots; do
-  lean -o "$name.olean" "$name.lean" || exit 1
+out=$(mktemp -d)
+export LEAN_PATH="$out"
+for name in SwingLedger SwingArithmetic SwingTransfer SwingMargin SwingIdentity SwingPower SwingPairs SwingSlots; do
+  lean -o "$out/$name.olean" "$name.lean" || exit 1
 done
 ```
 
