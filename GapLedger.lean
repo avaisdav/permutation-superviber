@@ -245,7 +245,7 @@ lemma advance {r : ℕ} {P : ℚ}
 lemma suffixBound (ys : List α) (P : ℚ) (ht : TailOf ys xs)
     (hy : Ready e ys) (hp : Credit e a b m d ys P) :
     score m d w ys ≤ P := by
-  cases ys with
+  cases hys : ys with
   | nil =>
     have hM := wide H
     simp only [score,List.length_nil,List.map_nil,List.sum_nil,Nat.cast_zero,mul_zero,sub_zero]
@@ -255,7 +255,8 @@ lemma suffixBound (ys : List α) (P : ℚ) (ht : TailOf ys xs)
     | live u v => exact add_nonneg (add_nonneg (by linarith) (Nat.cast_nonneg _)) (Nat.cast_nonneg _)
   | cons x t =>
     obtain ⟨r,z,hz,hready⟩ := peel e t
-    have hx := hy x t rfl
+    have hx := hy x t hys
+    rw [hys] at ht hp
     subst t
     obtain ⟨Q,hQ,hs⟩ := advance H ht hx hp
     have ht' : TailOf z xs := dropHead (x :: List.replicate r e) ht
@@ -263,7 +264,9 @@ lemma suffixBound (ys : List α) (P : ℚ) (ht : TailOf ys xs)
     rw [scoreStep m d r H.zero]
     exact (add_le_add le_rfl ih).trans hs
 termination_by ys.length
-decreasing_by simp <;> omega
+decreasing_by
+  rw [hys,List.length_cons,List.length_append,List.length_replicate]
+  omega
 
 theorem cap :
     width m * ((xs.length:ℚ)+1) + (xs.map w).sum + 3 ≤
