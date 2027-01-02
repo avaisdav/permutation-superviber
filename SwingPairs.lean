@@ -53,7 +53,7 @@ theorem twoGaps (ht : 1 ≤ t) (hs : s=18*t+4) (x y : Bool)
     two s t j x y (left s x (walk s j i)) = walk s j (left s y i) := by
   have hz : 22 ≤ s := by omega
   unfold two
-  rw [cancel_right hz x (boundedWalk hz j i hi),← joinWalk,Nat.add_sub_of_le hj.le,
+  rw [cancel_right hz x (boundedWalk hz j i hi),← joinWalk,Nat.add_sub_of_le (Nat.le_of_lt hj),
       joinWalk s (exp t) j,oneGap ht hs y hi]
 
 theorem central (ht : 1 ≤ t) (hs : s=18*t+4) (x y : Bool) (hi : i ≤ s) :
