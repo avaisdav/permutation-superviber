@@ -1,38 +1,90 @@
-import GapLedger
+import Std
 
 /-! Note IX. A weighted bound from the two consecutive forbidden central
 lengths k+1, k+2, plus the long-run rule at k+3. All counts are natural.
 The hypotheses are literal factor exclusions on a string of chunks. -/
 namespace Cross.Swing
-open MixedStrips
-open Cross.Gap (Stops TailOf dropHead noHead stripHead Ready peel)
+-- A separate Std target makes the combinatorial core checkable without mathlib.
+variable {α : Type}
+
+def Occurs (p xs : List α) : Prop := ∃ u v, xs = u ++ p ++ v
+
+def Stops (pat ys : List α) : Prop := ∀ z, ys ≠ pat ++ z
+
+def TailOf (ys xs : List α) : Prop := ∃ p, xs = p ++ ys
+
+
+section
+variable {e : α} {xs ys : List α}
+
+lemma dropHead (p : List α) (h : TailOf (p ++ ys) xs) : TailOf ys xs := by
+  obtain ⟨q,hq⟩ := h
+  exact ⟨q ++ p, by rw [List.append_assoc,hq]⟩
+
+lemma noHead {pat : List α} (h : ¬ Occurs pat xs) (ht : TailOf ys xs) :
+    Stops pat ys := by
+  obtain ⟨p,hp⟩ := ht
+  intro z hz
+  exact h ⟨p,z,by simp only [hp,hz,List.append_assoc]⟩
+
+lemma stripHead (p : List α) {pat : List α}
+    (h : Stops (p ++ pat) (p ++ ys)) : Stops pat ys := by
+  intro z hz
+  apply h z
+  rw [hz,List.append_assoc]
+
+
+def Ready (e : α) (ys : List α) : Prop := ∀ x t, ys = x :: t → x ≠ e
+
+lemma peel (e : α) (ys : List α) :
+    ∃ r zs, ys = List.replicate r e ++ zs ∧ Ready e zs := by
+  classical
+  induction ys with
+  | nil => exact ⟨0,[],rfl,by simp [Ready]⟩
+  | cons x t ih =>
+    by_cases hx : x=e
+    · obtain ⟨r,z,hz,h⟩ := ih
+      exact ⟨r+1,z,by simp [hx,hz,List.replicate_succ],h⟩
+    · refine ⟨0,x::t,rfl,?_⟩
+      rintro y s hh
+      cases hh
+      exact hx
+
+
+lemma runCost {w : α → Nat} (hz : w e = 0) (n : Nat) :
+    ((List.replicate n e).map w).sum = 0 := by
+  induction n with
+  | zero => simp
+  | succ i ih => simp only [List.replicate_succ,List.map_cons,List.sum_cons,hz,ih,Nat.zero_add]
+
+end
 set_option maxHeartbeats 3000000
 
-variable {α : Type} {e a b x : α} {d k r : ℕ} {w : α → ℕ} {xs ys : List α}
+variable {e a b x : α} {d k r : Nat} {w : α → Nat} {xs ys : List α}
 
 def short (a b x : α) := x = a ∨ x = b
-def bridge (e x y : α) (t k : ℕ) :=
+def bridge (e x y : α) (t k : Nat) :=
   e :: x :: (List.replicate t e ++ y :: List.replicate (k+4) e)
 
-structure Rules (e a b : α) (w : α → ℕ) (d k : ℕ) (xs : List α) : Prop where
+structure Rules (e a b : α) (w : α → Nat) (d k : Nat) (xs : List α) : Prop where
   gap : k + 9 ≤ d
   scale : d + 12 ≤ 3*k
   zero : w e = 0
   pos : ∀ x ∈ xs, x ≠ e → 1 ≤ w x
   unit : ∀ x ∈ xs, w x = 1 → short a b x
-  run : ¬ Packing.Factor (List.replicate (d+1) e) xs
-  right : ¬ Packing.Factor (List.replicate d e ++ [b,e]) xs
-  aa : ¬ Packing.Factor (e :: a :: (List.replicate d e ++ [a])) xs
-  ba : ¬ Packing.Factor (b :: (List.replicate d e ++ [a])) xs
+  run : ¬ Occurs (List.replicate (d+1) e) xs
+  right : ¬ Occurs (List.replicate d e ++ [b,e]) xs
+  aa : ¬ Occurs (e :: a :: (List.replicate d e ++ [a])) xs
+  ba : ¬ Occurs (b :: (List.replicate d e ++ [a])) xs
   large : ∀ y, short a b y →
-    ¬ Packing.Factor (List.replicate (k+3) e ++ y :: List.replicate (k+4) e) xs
+    ¬ Occurs (List.replicate (k+3) e ++ y :: List.replicate (k+4) e) xs
   pair : ∀ x y t, short a b x → short a b y → (t=k+1 ∨ t=k+2) →
-    ¬ Packing.Factor (bridge e x y t k) xs
+    ¬ Occurs (bridge e x y t k) xs
 
-def limit (e a b : α) (k : ℕ) (ys : List α) :=
+def limit (e a b : α) (k : Nat) (ys : List α) :=
   ∀ y, short a b y → Stops (y :: List.replicate (k+4) e) ys
 
-inductive Credit (e a b : α) (xs : List α) (d k : ℕ) (ys : List α) : ℕ → Prop
+inductive Credit (e a b : α) (xs : List α) (d k : Nat) (ys : List α) : Nat → Prop
   | start : Credit e a b xs d k ys (d-k+3)
   | cold (he : TailOf (e :: ys) xs) : Credit e a b xs d k ys (d-k+1)
   | warm (he : TailOf (e :: ys) xs) (hl : limit e a b k ys) :
@@ -90,7 +142,7 @@ lemma cleanStep (hx : short a b x) (hr : 0 < r)
     exact stripHead (e :: x :: List.replicate r e) (noHead hb he)
   exact ⟨2,.warm here guard₁,by omega⟩
 
-lemma advance {P : ℕ}
+lemma advance {P : Nat}
     (ht : TailOf (x :: (List.replicate r e ++ ys)) xs)
     (hx : x ≠ e) (hp : Credit e a b xs d k (x :: (List.replicate r e ++ ys)) P) :
     ∃ Q, Credit e a b xs d k ys Q ∧
@@ -138,7 +190,7 @@ lemma advance {P : ℕ}
       | succ i =>
         exact (hb (List.replicate i e ++ ys) (by simp [List.replicate_succ])).elim
 
-lemma suffixBound (ys : List α) (P : ℕ) (ht : TailOf ys xs)
+lemma suffixBound (ys : List α) (P : Nat) (ht : TailOf ys xs)
     (hy : Ready e ys) (hp : Credit e a b xs d k ys P) :
     2*ys.length ≤ (d+k+1)*(ys.map w).sum + P := by
   cases ys with
@@ -151,8 +203,7 @@ lemma suffixBound (ys : List α) (P : ℕ) (ht : TailOf ys xs)
     have ht' : TailOf z xs := dropHead (x :: List.replicate r e) ht
     have ih := suffixBound z Q ht' hready hQ
     simp only [List.length_cons,List.length_append,List.length_replicate,List.map_cons,
-      List.map_append,List.map_replicate,List.sum_cons,List.sum_append,List.sum_replicate,
-      H.zero,smul_zero,zero_add]
+      List.map_append,List.sum_cons,List.sum_append,runCost H.zero,Nat.zero_add]
     rw [Nat.mul_add (d+k+1)]
     omega
 termination_by ys.length
@@ -165,8 +216,8 @@ theorem cap : 2*(xs.length+1) ≤ (d+k+1)*(xs.map w).sum + 2*d + 4 := by
   have hrd := maxRun H ht
   have hg := H.gap
   rw [hz]
-  simp only [List.length_append,List.length_replicate,List.map_append,List.map_replicate,
-    List.sum_append,List.sum_replicate,H.zero,smul_zero,zero_add]
+  simp only [List.length_append,List.length_replicate,List.map_append,
+    List.sum_append,runCost H.zero,Nat.zero_add]
   by_cases hl : k+3 ≤ r
   · have h := suffixBound H z _ ht' hready (.warm (lastE ht (by omega)) (long H ht hl))
     omega
