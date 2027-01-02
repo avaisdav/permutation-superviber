@@ -1,4 +1,4 @@
-name: Verify the half power and the comparison polynomial
+name: Verify the half power, transfer and comparison polynomial
 on:
   push:
     branches: ['research/gap-ledger-draft']
@@ -7,6 +7,9 @@ on:
       - 'SwingPower.lean'
       - 'SwingPairs.lean'
       - 'SwingMargin.lean'
+      - 'SwingTransfer.lean'
+      - 'SwingLedger.lean'
+      - 'SwingArithmetic.lean'
       - 'SwingIdentity.lean'
 permissions:
   contents: read
@@ -36,7 +39,7 @@ jobs:
           set -euo pipefail
           ulimit -s 262144
           export LEAN_PATH=.
-          for src in SwingMargin.lean SwingIdentity.lean SwingPower.lean SwingPairs.lean; do
+          for src in SwingLedger.lean SwingArithmetic.lean SwingTransfer.lean SwingMargin.lean SwingIdentity.lean SwingPower.lean SwingPairs.lean; do
             test -f "$src"
             lean -o "${src%.lean}.olean" "$src"
             if grep -nE '\b(sorry|admit|axiom|native_decide)\b' "$src"; then exit 1; fi
