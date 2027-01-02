@@ -2,11 +2,11 @@
 
 Research draft VII · 1 January 2027 · Ava Davis (@avaisdav)
 
-This is a proposed improvement to [Note VI](CROSS.md). It is outside submission L-0073. The word bound has a mathematical argument and a Lean draft with a partial build. The exact enumeration and stability claims have paper proofs and independent finite checks. OpenAI ChatGPT developed the argument and drafted this text and code at Ava's direction. No independent review or priority claim is implied.
+This is a proposed improvement to [Note VI](CROSS.md). It is outside submission L-0073. Lean 4.35.0 checked the word theorem and the sharp constant for the explicit comparison. See the [build and axiom excerpts](verification/gap-swing-lean.log). The exact enumeration and stability claims have paper proofs and independent finite checks. OpenAI ChatGPT developed the argument and drafted this text and code at Ava's direction. No independent review or priority claim is implied.
 
 ## Result and scope
 
-Write $s=n-1$ and let $B_{65}$ be [Bruno Bucciotti's three-branch bound](https://superpermutations.com/b/65). The proposed consequence for every $n\ge15$ is
+Write $s=n-1$ and let $B_{65}$ be [Bruno Bucciotti's three-branch bound](https://superpermutations.com/b/65). The checked consequence for every $n\ge15$ is
 
 $$
 S(n)\ge B_{65}(n)+\left\lceil 3756\,s!/s^{13}\right\rceil.
@@ -163,7 +163,7 @@ Run `node gap-check.mjs` with a modern Node installation. [The standalone check]
 
 In the JavaScript run, the automaton and the coefficient formulas agreed on 3,424 maximum lengths and multiplicities across 59 parameter pairs, then on 4,305 additional multiplicities below the maximum. The maximum tests include the parameters for 17, 20 and 29. The additional tests use $5\le m\le9$, $6\le d\le12$ and costs through $3(m+3)$. Exact integer arithmetic also reproduced the three proposed word bounds. These checks concern the stated formulas, without enumerating actual superpermutations.
 
-The draft is a separate Lake target. In the pinned checkout use `lake build GapFamily` and inspect the axiom reports at the ends of the files. The [initial build](https://github.com/avaisdav/permutation-superviber/actions/runs/53227771660) checked the inherited word theorem and the peak comparison, then failed in the first new price calculation. The complete word proof remains under verification. The candidate proof is split across the following modules.
+All seven Gap modules built at [86157a7](https://github.com/avaisdav/permutation-superviber/tree/86157a7f99a6055a8a34191f093e1dbcc2e08f25). The [combined run](https://github.com/avaisdav/permutation-superviber/actions/runs/53229423098) failed in Note VIII. The separate Lake results for Note VII include `Cross.Gap.integer_word3756`, `Cross.Gap.word`, `Cross.Gap.best` and `Cross.Gap.equality_iff`, each depending only on `propext`, `Classical.choice` and `Quot.sound`. To verify just Note VII, check out that revision and run `lake exe cache get` followed by `lake build GapFamily`. The following modules make up the proof.
 
 - [GapDraft.lean](GapDraft.lean) gives the two collision exclusions, price algebra, evaluation at 29 and reduction to that case.
 - [GapLedger.lean](GapLedger.lean) gives a suffix induction directly from the seven factor exclusions.
