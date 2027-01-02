@@ -74,7 +74,7 @@ theorem transfer (m R : ℕ) (L len q z : ℚ)
     rw [hbase]
     field_simp [ne_of_gt hw, ne_of_gt hr]
     <;> ring
-  rw [eqn]
+  rw [eqn,show 4 / width m = 2 * (2 / width m) by simp only [div_eq_mul_inv]; ring]
   have h := mul_le_mul_of_nonneg_left loss hr.le
   linarith only [h,hlen,tiles]
 
